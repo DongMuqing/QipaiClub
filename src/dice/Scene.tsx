@@ -76,6 +76,11 @@ export function layout(n:number,width:number,height:number){
     return {x:width/2+(i%columns-(count-1)/2)*best,y:height/2+(row-(rows-1)/2)*best,edge}
   })
 }
+// Keep the pips distinguishable. A smaller tray switches to totals without
+// changing the sampled values, including when the device rotates.
+export function canShowDice(n:number,width:number,height:number){
+  return n>0&&layout(n,width,height)[0].edge>=23
+}
 // A falling die loses energy on each bounce. The final orientation is fixed
 // by the sampled result, regardless of screen size or dropped animation frames.
 function hop(t:number){

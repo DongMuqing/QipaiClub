@@ -40,11 +40,13 @@ npm run dev
 - [Providers.tsx](../src/ui/Providers.tsx) 实现预设、协议选择、同站配置和分座。识别顺序为手动选择、模型标识、路由前缀、模型列表厂商元数据、服务默认图标。旧版中已移除的预设会按自定义服务读入。
 - 新增协议时需同步修改 Node、Windows 和 Android 的请求路径与认证头白名单。四种传输方式都限制跳转。测试只在本机生成模拟回复，真实服务的账号权限、限额与可用区域以服务商为准。
 
-### 安卓聚会骰盅
+### 聚会骰盅与房间同步
 
-[DiceMotion.java](../android/DiceMotion.java) 仅在骰盅前台启用加速度监听。两次间隔合适的加速脉冲触发一次摇动，冷却期避免手势和马达震动重复触发。原始采样留在设备内，WebView 只接收摇动通知。离场或退到后台会注销监听并停止振动。
+[ShakeDetector.java](../android/ShakeDetector.java) 用传感器的单调时间戳计算连续摇动。每隔至少 50 毫秒比较一次读数，以适配高采样率传感器。有效脉冲之间至少相隔 80 毫秒，间隔超过 460 毫秒重置。满 2,000 毫秒触发一次，持续摇动不重复触发。手动点击也会结束本次手势。[DiceMotion.java](../android/DiceMotion.java) 在前台监听加速度并驱动马达，只向页面发送进度和触发通知。退到后台或离开骰盅会注销监听并停止振动。
 
-[roll.ts](../src/dice/roll.ts) 用 `crypto.getRandomValues` 取字节，舍弃 252～255，给每种点数留下 42 个等概率值。[Scene.tsx](../src/dice/Scene.tsx) 用 Canvas 绘制立方体面、点阵、旋转与衰减弹跳。动画帧率和屏幕方向不会更改已生成的点数。[DiceRoom.tsx](../src/dice/DiceRoom.tsx) 只保存数量、模式与开关，盖盅时从界面和无障碍描述中一起隐藏结果。
+[DiceRound](../src/dice/round.ts) 在房主端每局为实际参与者各生成一次点数。开盅前，返回的视图仅包含各座位是否已摇，以及已摇玩家本人的点数。首个开盅请求固定本局结果，后续请求读取相同汇总。提前开盅也包含尚未摇的玩家。房间校验座位凭证和局号，点数不由客席提交。掉线重连可恢复本局，替补新玩家无法查看前任的骰子。传输仍为局域网明文 HTTP，房主掌握全局数据。
+
+[roll.ts](../src/dice/roll.ts) 用 `crypto.getRandomValues` 取字节，舍弃 252～255，给每种点数留下 42 个等概率值。[Scene.tsx](../src/dice/Scene.tsx) 用 Canvas 绘制立方体面、点阵、旋转与衰减弹跳。[Tray.tsx](../src/dice/Tray.tsx) 监听骰盘实际尺寸，单颗边长小于 23 个 CSS 像素时只展示汇总。动画帧率和屏幕方向不会更改已生成的点数。[DiceRoom.tsx](../src/dice/DiceRoom.tsx) 只保存数量、模式与开关，盖盅时从界面和无障碍描述中一起隐藏结果。
 
 ## 构建 Windows 版
 
@@ -89,7 +91,7 @@ npm run test:release
 
 [打包脚本](../scripts/package.mjs) 核对 EXE 和 APK 内的页面与当前网页构建一致，再按允许的文件列表压缩并逐项解压比对。[发行测试](../tests/release.mjs) 复核校验清单、单独附件和解压后文件，实际启动本地网页服务和 EXE，测试开房、入座、换牌、解散、模型请求和系统加密存储。源码由 GitHub 根据版本标签提供。
 
-在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.2.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
+在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.3.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
 
 ## 验证规则与界面
 
@@ -111,6 +113,9 @@ npm test
 | `test:grok`、`test:appearance` | Grok 中转协议和合法动作、自选图片与本机持久化 |
 | `test:providers` | 本机模拟服务，验证请求头、完整地址、同站分座、模型别名和跨牌桌头像 |
 | `test:dice`、`test:android-dice` | 前者通过模拟应用接口验证横竖屏、计数与隐藏状态，后者在 Android 模拟器注入加速度并检查系统振动服务、后台切换和离场 |
+| `test:shake` | JDK 直接验证传感器计时边界、中断、连续动作去重、手动点击和恢复 |
+| `test:lan-dice` | 九个浏览器客户端，每人 99 颗，逐家核对私看、重连、并发开盅、提前开盅、汇总和连续三局 |
+| `test:android-room-dice` | Android 和浏览器双向开房，手势、盖盅、跨端汇总和下一局 |
 | `test:opening`、`test:reactions` | 四位玩家同时选牌和定缺、表情、弃牌保密和结算亮牌 |
 | `test:series` | 自定义底豆、封顶、盲注和局数，局间暂停、恢复、下一场归零 |
 | `test:lan`、`test:lan-full` | 独立客户端入座、刷新续座、八人炸金花和九人德州的结算一致性 |

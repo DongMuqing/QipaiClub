@@ -14,6 +14,8 @@ const press=name=>host.getByRole('button',{name,exact:true}).click()
 const port='tcp:18337'
 let mapped=false
 const systemTap=async (pkg,match)=>{
+  // Wait for Android's minimum permission-dialog display time before tapping.
+  if(pkg==='permissioncontroller')await wait(1700)
   for(let i=0;i<7;i++){
     const xml=await call('exec-out','uiautomator','dump','/dev/tty')
     for(const [node] of xml.matchAll(/<node [^>]+>/g)){

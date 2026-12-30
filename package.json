@@ -1,8 +1,8 @@
 {
   "name": "qipai-club",
   "private": true,
-  "version": "3.2.0",
-  "description": "棋牌小馆 · 四川麻将、炸金花和德州扑克，支持离线单机、局域网联机和 AI 对战",
+  "version": "3.3.0",
+  "description": "棋牌小馆 · 四川麻将、炸金花、德州扑克和聚会骰盅，支持离线单机、局域网联机和 AI 对战",
   "repository": "github:DongMuqing/QipaiClub",
   "homepage": "https://github.com/DongMuqing/QipaiClub#readme",
   "scripts": {
@@ -19,6 +19,8 @@
     "test:grok": "node tests/grok.mjs",
     "test:providers": "node tests/providers.mjs",
     "test:dice": "node tests/dice.mjs",
+    "test:lan-dice": "node tests/lan-dice.mjs",
+    "test:shake": "node tests/gesture.mjs",
     "test:opening": "node tests/opening-live.mjs",
     "test:reactions": "node tests/reactions.mjs",
     "test:series": "node tests/series.mjs",
@@ -26,6 +28,7 @@
     "test:desktop-lan": "node tests/desktop-lan.mjs",
     "test:android": "node tests/android.mjs",
     "test:android-dice": "node tests/android-dice.mjs",
+    "test:android-room-dice": "node tests/android-room-dice.mjs",
     "test:android-scan": "node tests/android-scan.mjs",
     "test:android-table": "node tests/android-table.mjs",
     "test:android-art": "node tests/android-art.mjs",

@@ -7,17 +7,20 @@ import type {Action,Poker} from '../poker/engine'
 import {localNames,portraitNames} from '../ai/providers'
 import {reactionDuration,reactionKinds,type Reaction,type ReactionKind} from '../reactions'
 import {maxRounds,minimumBalance,stakeError,whole} from '../game/stakes'
+import {DiceRound,maxDicePlayers,type DiceView} from '../dice/round'
+import {maxDice,minDice,validCount} from '../dice/roll'
 
 const poker=ALL_GAMES?require('../poker/engine') as typeof import('../poker/engine'):null
 const bots=ALL_GAMES?require('../poker/bot') as typeof import('../poker/bot'):null
-export type Setup={game:Game;count:number;humans:number;initial:number;base:number;bigBlind?:number;rules:Rules;rounds:number}
+export type RoomGame=Game|'dice'
+export type Setup={game:RoomGame;count:number;humans:number;initial:number;base:number;bigBlind?:number;rules:Rules;rounds:number;diceCount?:number}
 export type PlayerInfo={name:string;portrait:number;ready:boolean;online:boolean;bot:boolean;auto:boolean;empty:boolean}
 type Member=PlayerInfo&{secret:string;last:number;played:number;reaction?:{kind:ReactionKind;id:number;time:number}}
 type Participant=Pick<PlayerInfo,'name'|'bot'|'portrait'>
-export type Op='join'|'sync'|'ready'|'move'|'auto'|'leave'|'kick'|'start'|'react'|'next'|'pause'
-export interface Command {op:Op;key?:string;code?:string;name?:string;avatar?:number;all?:boolean;rev?:number;move?:Move|Action;value?:boolean;seat?:number;turn?:number;reaction?:ReactionKind;round?:number}
+export type Op='join'|'sync'|'ready'|'move'|'auto'|'leave'|'kick'|'start'|'react'|'next'|'pause'|'rollDice'|'revealDice'
+export interface Command {op:Op;key?:string;code?:string;name?:string;avatar?:number;all?:boolean;dice?:boolean;rev?:number;move?:Move|Action;value?:boolean;seat?:number;turn?:number;reaction?:ReactionKind;round?:number}
 export type View={rev:number;turn:number;self:number;members:PlayerInfo[];lineup:Participant[];bank:number[];scores:number[];setup:Setup;round:number;table:Table|null;timer:number;note:string;reactions:(Reaction|null)[];
-  hand:number;seriesScores:number[];between:boolean;paused:boolean}
+  hand:number;seriesScores:number[];between:boolean;paused:boolean;dice?:DiceView}
 export type Reply={error?:string;view?:View;ok?:boolean;gone?:boolean}
 const rotate=<T>(array:T[],first:number)=>[...array.slice(first),...array.slice(0,first)]
 const masked=(cards:number[])=>Array(cards.length).fill(-1) as number[]
@@ -53,6 +56,12 @@ export function mahjongView(g:Round,self:number):Round {
     ledger:g.ledger.map(x=>({...x,from:at(x.from),to:at(x.to)}))}
 }
 export function checkSetup(o:Setup){
+  if(!whole(o.rounds,1,maxRounds))return `连续局数请输入 1～${maxRounds} 的整数`
+  if(ALL_GAMES&&o.game==='dice'){
+    if(!whole(o.count,2,maxDicePlayers)||o.humans!==o.count)return `骰盅房间限 2～${maxDicePlayers} 位真人`
+    return validCount(o.diceCount??0)?'':`每人骰子请输入 ${minDice}～${maxDice} 的整数`
+  }
+  if(o.game==='dice')return '此版本不支持骰盅房间'
   const isMahjong=o.game==='mahjong'
   const max=isMahjong?4:poker?.limits[o.game as 'texas'|'three']?.max
   if(!max||!Number.isInteger(o.count)||o.count>max||o.count<(isMahjong?4:2))return '请选择有效的牌桌人数'
@@ -60,7 +69,6 @@ export function checkSetup(o:Setup){
   if(!o.rules||!modes.includes(o.rules.mode)||!['base','fan'].includes(o.rules.selfDraw)||
     [o.rules.exchange,o.rules.transfer,o.rules.settleDraw].some(v=>typeof v!=='boolean'))return '请核对麻将规则'
   if(!Number.isInteger(o.initial)||o.initial<100||o.initial>999999)return '初始金币请输入 100 至 999,999 的整数'
-  if(!whole(o.rounds,1,maxRounds))return `连续局数请输入 1～${maxRounds} 的整数`
   return stakeError(o.game,o.base,o.initial,o.rules.cap,o.bigBlind)
 }
 export const playerName=(value:unknown,fallback:string)=>typeof value==='string'?Array.from(value.replace(/[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g,'').trim()).slice(0,8).join('')||fallback:fallback
@@ -75,6 +83,8 @@ export const breakMs=12000
 export class RoomCore {
   readonly members:Member[]
   private lineup:Participant[]=[]
+  private dice?:DiceRound
+  private diceBreak=false
   table:Table|null=null
   bank:number[]
   scores:number[]
@@ -83,8 +93,8 @@ export class RoomCore {
   hand=0
   private nextAt:number|null=null
   private pausedFor:number|null=null
-  get between(){return this.nextAt!==null}
-  get running(){return this.between||this.current>=0}
+  get between(){return this.diceBreak||this.nextAt!==null}
+  get running(){return this.between||this.current>=0||!!this.dice&&!this.dice.opened}
   round=0
   rev=1
   turn=0
@@ -112,15 +122,17 @@ export class RoomCore {
   snapshot(self:number):View{
     // A replacement gets a fresh stake and no view of the previous player's
     // private cards. Remaining players keep the original names on the result.
-    const src=this.members[self].played===this.round?this.table:null
+    const participant=this.members[self].played===this.round
+    const src=participant?this.table:null
+    const dice=participant?this.dice?.view(self):undefined
     const table:Table|null=src===null?null:src.kind==='poker'?{kind:'poker',p:pokerView(src.p,self)}:{kind:'mahjong',g:mahjongView(src.g,self)}
     const members=this.members.map(({name,portrait,ready,online,bot,auto,empty})=>({name,portrait,ready,online,bot,auto,empty}))
     const now=Date.now()
-    const reactions=src?rotate(this.members,self).map(({reaction:r})=>{
+    const reactions=src||dice?rotate(this.members,self).map(({reaction:r})=>{
       if(!r||now-r.time>=reactionDuration)return null
       return {kind:r.kind,id:r.id,remaining:Math.min(reactionDuration,reactionDuration-(now-r.time))}
     }):[]
-    return {rev:this.rev,turn:this.turn,self,members,reactions,lineup:src?this.lineup:[],setup:this.setup,round:this.round,table,bank:[...this.bank],scores:[...this.scores],note:this.note,
+    return {rev:this.rev,turn:this.turn,self,members,reactions,lineup:src||dice?this.lineup:[],setup:this.setup,round:this.round,table,dice,bank:[...this.bank],scores:[...this.scores],note:this.note,
         hand:this.hand,seriesScores:[...this.seriesScores],between:this.between,paused:this.pausedFor!==null,
         timer:this.nextAt!==null?(this.pausedFor??Math.max(0,this.nextAt-now)):this.current<0?0:Math.max(0,this.since+turnMs-now)}
   }
@@ -134,6 +146,7 @@ export class RoomCore {
       s=this.members.findIndex((m,i)=>i>0&&m.secret===c.key)
       if(c.op==='join'){
         if(c.code!==this.code)return fail('房间号不正确，请核对邀请链接')
+        if(this.setup.game==='dice'&&!c.dice)return fail('请升级棋牌小馆至 3.3 或在浏览器打开邀请链接加入骰盅房间')
         if(this.setup.game!=='mahjong'&&c.all!==true)return fail('请用「棋牌小馆」或在浏览器中打开邀请链接加入该房间')
         if(s<0){
           if(this.running)return fail('本场正在进行，请等本场结束后再加入')
@@ -155,7 +168,7 @@ export class RoomCore {
       case 'sync': if(c.rev===this.rev)return {ok:true};break
       case 'join':break
       case 'react':{
-        if(!this.table||m.played!==this.round||c.round!==this.round||!c.reaction||!reactionKinds.includes(c.reaction))return fail('当前不能发送该表情')
+        if(!this.table&&!this.dice||m.played!==this.round||c.round!==this.round||!c.reaction||!reactionKinds.includes(c.reaction))return fail('当前不能发送该表情')
         if(m.reaction&&Date.now()-m.reaction.time<650)return fail('发送太快，请稍后再试')
         m.reaction={kind:c.reaction,id:++this.rev,time:Date.now()};break
       }
@@ -170,6 +183,11 @@ export class RoomCore {
         this.members[c.seat]=member(c.seat,false,true);this.assignPortraits();this.rev++;break
       case 'leave':
         if(!s)return fail('请使用解散房间')
+        if(this.setup.game==='dice'){
+          this.members[s]=member(s,false,true)
+          if(this.diceBreak&&this.members.filter(m=>!m.empty).length<2)this.diceBreak=false
+          this.assignPortraits();this.rev++;return {ok:true,gone:true}
+        }
         this.members[s]=member(s,this.running,!this.running)
         if(this.running){this.members[s].name=m.name+'·代打';this.members[s].portrait=m.portrait}
         else this.assignPortraits()
@@ -179,12 +197,25 @@ export class RoomCore {
         const humans=this.members.filter(v=>!v.bot&&!v.empty)
         if(humans.length<2)return fail('请至少邀请一位朋友加入')
         if(humans.some(v=>!v.online||!v.ready))return fail('还有牌友未准备好')
-        if(!c.value&&this.members.some(v=>v.empty))return fail('还有空位，可选择由 AI 补齐')
+        if(this.setup.game!=='dice'&&!c.value&&this.members.some(v=>v.empty))return fail('还有空位，可选择由 AI 补齐')
         this.deal(false);break
       }
+      case 'rollDice':case 'revealDice':{
+        if(!this.dice||c.round!==this.round||m.played!==this.round)return fail('本局已变化，请查看当前骰盅')
+        if(this.dice.opened)break // Concurrent opens all see the same result.
+        if(c.op==='rollDice'){
+          if(!this.dice.roll(s))return fail('本局已经摇过了')
+        }else{
+          if(!this.dice.open(s))return fail('仅本局玩家可以开盅')
+          this.diceBreak=this.hand<this.setup.rounds&&this.members.some((p,i)=>i>0&&!p.empty)
+          if(!this.diceBreak)this.members.forEach((p,i)=>{if(i)p.ready=false})
+        }
+        this.rev++;break
+      }
       case 'pause':case 'next':{
-        if(!host||this.nextAt===null||c.round!==this.round)return fail('仅房主可在本局结算时控制连打')
+        if(!host||!this.between||c.round!==this.round)return fail('仅房主可在本局结算时控制连打')
         if(c.op==='next'){this.deal(true);break}
+        if(this.nextAt===null)return fail('当前没有倒计时')
         if(typeof c.value!=='boolean')return fail('请核对暂停状态')
         if(c.value&&this.pausedFor===null)this.pausedFor=Math.max(0,this.nextAt-Date.now())
         else if(!c.value&&this.pausedFor!==null){this.nextAt=Date.now()+this.pausedFor;this.pausedFor=null}
@@ -206,11 +237,19 @@ export class RoomCore {
   }
   private deal(continuing:boolean){
     const {count,initial,rules,game,base,bigBlind}=this.setup
+    const hand=continuing?this.hand+1:1
+    if(game==='dice'){
+      const seats=this.members.flatMap((m,i)=>m.empty?[]:[i])
+      this.dice=new DiceRound(seats,this.setup.diceCount!)
+      this.diceBreak=false;this.round++;this.hand=hand;this.turn++;this.rev++
+      this.lineup=this.members.map(({name,portrait})=>({name,portrait,bot:false}))
+      for(const seat of seats){this.members[seat].played=this.round;delete this.members[seat].reaction}
+      return
+    }
     const minimum=minimumBalance(game,base,initial,bigBlind)
     const low=this.bank.map((b,i)=>b<minimum?i:-1).filter(i=>i>=0)
     this.note=low.length?`${low.map(i=>this.members[i].name).join('、')} 余额不足，已补至 ${initial} 豆`:''
     const balances=this.bank.map(b=>b<minimum?initial:b)
-    const hand=continuing?this.hand+1:1
     const next:Table=game==='mahjong'?{kind:'mahjong',g:newRound({...rules,base},hand,(this.dealer%4) as Seat,balances)}:
       {kind:'poker',p:poker!.newPoker(game,hand,this.dealer%count,balances,base,undefined,bigBlind)}
     if(!continuing){this.assignPortraits();this.seriesScores=this.members.map(()=>0)}

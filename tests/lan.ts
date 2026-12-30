@@ -238,3 +238,59 @@ test('四种麻将、二至九人扑克的全部真人座位连续三局，验�
     }
   }finally{Math.random=original}
 })
+
+test('骰盅房间校验、版本协商、真人空位、并发摇骰、私密重连和提前开盅',()=>{
+  const o={...setup('dice',6),diceCount:99,rounds:2}
+  for(const diceCount of [0,1.5,NaN,100,undefined])check(checkSetup({...o,diceCount}))
+  for(const count of [0,1,10,11.5])check(checkSetup({...o,count,humans:count}))
+  check(checkSetup({...o,humans:3}));same(checkSetup(o),'')
+  const r=new RoomCore(o,code,'房主')
+  check(join(r,1).error);check(join(r,1,{dice:true,all:false}).error)
+  for(let n=1;n<4;n++){
+    view(join(r,n,{dice:true}));view(call(r,n,{op:'ready',value:true}))
+  }
+  const first=view(call(r,0,{op:'start'}))
+  same(first.dice,{players:[0,1,2,3].map(seat=>({seat,rolled:false}))})
+  check(first.table===null&&r.running&&!r.between);check(join(r,4,{dice:true}).error)
+  check(call(r,0,{op:'next',round:1}).error);check(call(r,1,{op:'revealDice',round:0}).error)
+  const one=view(call(r,1,{op:'rollDice',round:1,seat:3})).dice!
+  same(one.mine?.length,99);same(one.players.map(v=>v.rolled),[false,true,false,false])
+  check(call(r,1,{op:'rollDice',round:1}).error);same(r.snapshot(3).dice,{players:one.players})
+  same(view(join(r,1,{dice:true})).dice,one)
+  const two=view(call(r,2,{op:'rollDice',round:1})).dice!
+  same(two.mine?.length,99);same(r.snapshot(0).dice,{players:two.players})
+  check(call(r,2,{op:'leave'}).gone);same(r.snapshot(0).dice,{players:two.players})
+  const revealed=view(call(r,3,{op:'revealDice',round:1,seat:0})).dice!
+  same(revealed.result?.openedBy,3);same(revealed.mine,undefined);same(size(revealed.result!.counts),4*99)
+  for(const [i,prior] of [one,two].entries()){
+    const counts=[1,2,3,4,5,6].map(n=>prior.mine!.filter(x=>x===n).length)
+    same(revealed.players[i+1].stats,{counts,total:size(prior.mine!)})
+  }
+  for(const s of [0,1,3])same(view(call(r,s,{op:'revealDice',round:1})).dice,revealed)
+  check(r.running&&r.between);check(call(r,3,{op:'next',round:1}).error)
+  r.tick(r.since+breakMs*10);same(r.round,1)
+  const next=view(call(r,0,{op:'next',round:1}));same(next.hand,2);same(next.dice?.players.map(p=>p.seat),[0,1,3]);same(next.dice?.mine,undefined)
+  check(call(r,1,{op:'revealDice',round:1}).error);check(call(r,3,{op:'rollDice',round:1}).error)
+  const last=view(call(r,1,{op:'revealDice',round:2}))
+  check(!last.between&&!r.running);same(size(last.dice!.result!.counts),297)
+  check(last.dice!.players.every(p=>!p.rolled));same(last.bank,Array(6).fill(8888))
+  const newcomer=view(join(r,7,{dice:true}));same(newcomer.dice,undefined);same(newcomer.lineup,[])
+  check(call(r,7,{op:'revealDice',round:2}).error)
+  const card=readyRoom(setup());check(call(card,0,{op:'rollDice',round:1}).error);check(call(card,0,{op:'revealDice',round:1}).error)
+})
+test('骰盅房间 2 至 9 人，最少一颗到满桌 891 颗，每人和全桌逐点核对',()=>{
+  for(let count=2;count<=9;count++)for(const diceCount of [1,5,21,99]){
+    const r=new RoomCore({...setup('dice',count),diceCount},code,'房主')
+    for(let i=1;i<count;i++){
+      view(join(r,i,{dice:true}));view(call(r,i,{op:'ready',value:true}))
+    }
+    view(call(r,0,{op:'start'}))
+    const cups=r.members.map((_,s)=>view(call(r,s,{op:'rollDice',round:1})).dice!.mine!)
+    const opened=view(call(r,count-1,{op:'revealDice',round:1})).dice!
+    const stats=(values:number[])=>({counts:[1,2,3,4,5,6].map(n=>values.filter(x=>x===n).length),total:size(values)})
+    same(opened.result,{openedBy:count-1,...stats(cups.flat())})
+    for(let s=0;s<count;s++){
+      same(opened.players[s].stats,stats(cups[s]));same(r.snapshot(s).dice,opened)
+    }
+  }
+})

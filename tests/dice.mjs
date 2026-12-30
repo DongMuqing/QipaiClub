@@ -34,10 +34,14 @@ const hidden=async()=>{
   assert.equal(await page.locator('.dice-stats [aria-label$="待揭晓"]').count(),6)
 }
 async function checkResult(n){
-  await message.filter({hasText:new RegExp(`^${n} 颗.*共 \\d+ 点$`)}).waitFor()
+  await message.filter({hasText:new RegExp(`^${n} 颗.*共 \\d+ 点$|各点数已汇总`)}).waitFor()
   const groups=(await counts()).map(Number)
   assert.equal(groups.reduce((a,b)=>a+b),n)
   const sum=groups.reduce((a,b,i)=>a+b*(i+1),0)
+  if(await page.locator('.dice-summary').count()){
+    assert.deepEqual(await page.locator('.dice-summary b').allTextContents(),[String(n),String(sum)])
+    assert.equal(await page.locator('.dice-scene').count(),0);return
+  }
   assert.equal(await message.innerText(),`${n} 颗 · 共 ${sum} 点`)
   assert(await page.locator('.dice-scene').evaluate(canvas=>{
     const {width,height}=canvas,ctx=canvas.getContext('2d')
@@ -50,10 +54,12 @@ try{
   await press('聚会骰盅');await button('摇一摇').waitFor()
   assert.equal(await input.inputValue(),'5')
   await shot('ready');await hidden()
-  for(const invalid of ['0','21','99','']){
+  for(const invalid of ['0','00','100','999','']){
     await input.fill(invalid);assert(await button('摇一摇').isDisabled());await input.blur();assert.equal(await input.inputValue(),'5')
   }
   await press('1 颗');assert(await button('减少骰子').isDisabled())
+  await page.evaluate(()=>window.onDiceProgress(1500));await page.getByRole('progressbar').waitFor();await shot('progress')
+  await page.evaluate(()=>window.onDiceProgress(0));await hidden();assert.equal(await page.getByRole('progressbar').count(),0)
   await page.evaluate(()=>{window.onDiceShake();window.onDiceShake();document.querySelector('.roll-btn').click()})
   assert(await page.locator('.roll-btn').isDisabled());assert(await input.isDisabled())
   await page.waitForTimeout(180);await shot('spin')
@@ -65,8 +71,10 @@ try{
   await press('关闭');await press('聚会骰盅')
   for(const [width,height] of [[320,568],[360,640],[384,780],[390,844],[568,320],[844,390],[740,340],[768,1024]]){
     await page.setViewportSize({width,height})
-    await input.fill('20');await input.press('Enter');assert(await button('增加骰子').isDisabled())
+    await input.fill('20');await input.press('Enter');assert(await button('增加骰子').isEnabled())
     await page.locator('.roll-btn').click();await checkResult(20);await shot(`${width}x${height}`)
+    await input.fill('99');await input.press('Enter');assert(await button('增加骰子').isDisabled())
+    await page.locator('.roll-btn').click();await checkResult(99);await shot(`99-${width}x${height}`)
     const geometry=await page.locator('.dice-room').evaluate(room=>{
       const visible=[...room.querySelectorAll('button:not([hidden]),.dice-stage,.dice-stats')].filter(b=>b.offsetHeight)
       return {excess:[room.scrollWidth-room.clientWidth,room.scrollHeight-room.clientHeight],clipped:visible.filter(b=>{
@@ -75,7 +83,10 @@ try{
     })
     assert.deepEqual(geometry,{excess:[0,0],clipped:[]},`${width}×${height} ${JSON.stringify(geometry)}`)
   }
-  console.log('✓ 20 颗骰子在 8 种横屏、竖屏及小屏尺寸下的统计和可操作范围')
+  const last=await counts();await page.locator('.dice-scene').waitFor()
+  await page.setViewportSize({width:320,height:568});await page.locator('.dice-summary').waitFor();assert.deepEqual(last,await counts())
+  await page.setViewportSize({width:768,height:1024});await page.locator('.dice-scene').waitFor();assert.deepEqual(last,await counts())
+  console.log('✓ 20、99 颗骰子在 8 种横屏、竖屏及小屏尺寸下的统计、可操作范围、缩放时不重摇')
   await page.setViewportSize({width:390,height:844});await press('盖盅摇骰');await press('5 颗');await press('摇一摇')
   await message.filter({hasText:'点骰盅开盅查看'}).waitFor();await hidden()
   await page.locator('.reveal-btn').click();await checkResult(5);const previous=await counts()

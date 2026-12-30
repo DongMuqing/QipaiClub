@@ -13,6 +13,7 @@ import {Change,Coin,Modal,type Panel} from '../ui/Controls'
 import {HelpDialog,HistoryDialog,ScoreDialog} from '../ui/Dialogs'
 import {MahjongRoom} from '../ui/MahjongRoom'
 import {Entry,Waiting} from './Entry'
+import {RoomDice} from '../dice/RoomDice'
 import type {View,Command,Setup,Reply} from './core'
 import {createGuest,createHost,forget,visitor,lastVisit,secret,type RoomLink} from './transport'
 import './lan.css'
@@ -65,6 +66,10 @@ export function Network({mode,prefs,close,toggleFull,fullscreen,avatar}:Props){
     fail('')
     if(old?.turn===v.turn&&old.table&&!(old.table.kind==='mahjong'&&choosing(old.table.g)))v.table=old.table
     deadline.current=Date.now()+v.timer;seconds(Math.ceil(v.timer/1000))
+    if(v.dice&&(old?.round!==v.round||v.dice.result&&!old?.dice?.result)){
+      wait(false);open(null)
+      if(sounding.current&&old)clack(v.dice.result?'win':'deal')
+    }
     if(v.table&&old?.turn!==v.turn){
       const ended=done(v.table)
       if(ended||!old||old.round!==v.round){wait(false);open(ended?'result':null);if(!ended&&v.note)notify(v.note)}
@@ -194,7 +199,7 @@ export function Network({mode,prefs,close,toggleFull,fullscreen,avatar}:Props){
   const act=(move:Command['move'])=>{if(!busy)void send({op:'move',move,turn:view?.turn})}
   const auto=!!view?.members[view.self]?.auto
   const automate=(value:boolean)=>void send({op:'auto',value})
-  const inGame=!showRoom&&view&&link&&table
+  const inGame=!showRoom&&view&&link&&(table||view.dice)
   const Audio=audio?Volume2:VolumeX,Full=fullscreen?Minimize:Maximize
   const title=link?'房间 '+link.code:'局域网对战'
   const series=view&&<Series view={view} timer={timer} send={send} busy={busy}/>
@@ -202,10 +207,10 @@ export function Network({mode,prefs,close,toggleFull,fullscreen,avatar}:Props){
     <TileLibrary/><Backdrop table={!!inGame}/>
     <header>
       <button className="brand" aria-label={inGame?'查看房间':link?'退出确认':'局域网菜单'} onClick={back}><Wifi/><h1>{title}</h1></button>
-      {inGame&&<nav aria-label="房间菜单"><button onClick={toRoom}><Home/>房间</button><button onClick={()=>open('score')}><Trophy/>记分牌</button><button onClick={()=>open('history')}><History/>牌局记录</button><ReactionButton key={`${view.round}-${done(table)}`} network send={react}/></nav>}
+      {inGame&&<nav aria-label="房间菜单"><button onClick={toRoom}><Home/>房间</button>{table&&<><button onClick={()=>open('score')}><Trophy/>记分牌</button><button onClick={()=>open('history')}><History/>牌局记录</button></>}<ReactionButton key={`${view.round}-${done(table)}`} network send={react}/></nav>}
       <div className="header-tools">
-        {inGame&&(!done(table)||view.between)&&<span className="lan-time" title={view.between?'下一局倒计时':'行动倒计时'}>{view.paused?'暂停':`${timer}s`}</span>}
-        {inGame&&<span className="my-beans"><Coin/>{view.bank[view.self].toLocaleString('en-US')}<small>豆</small></span>}
+        {inGame&&table&&(!done(table)||view.between)&&<span className="lan-time" title={view.between?'下一局倒计时':'行动倒计时'}>{view.paused?'暂停':`${timer}s`}</span>}
+        {inGame&&table&&<span className="my-beans"><Coin/>{view.bank[view.self].toLocaleString('en-US')}<small>豆</small></span>}
         {inGame&&g&&android&&<Orientation notify={notify}/>}
         <button className="icon-btn" aria-label="牌桌音效" onClick={()=>{unlockAudio();sound(!audio)}}><Audio/></button>
         <button className="icon-btn fullscreen-btn" aria-label="全屏显示" onClick={toggleFull}><Full/></button>
@@ -213,6 +218,7 @@ export function Network({mode,prefs,close,toggleFull,fullscreen,avatar}:Props){
       </div>
     </header>
     {link&&view?inGame?<>
+      {view.dice&&<RoomDice view={view} send={send} busy={busy||leaving||retrying||closing} sound={audio} back={toRoom}/>}
       {g&&<MahjongRoom g={g} network rounds={view.setup.rounds} prefs={{...prefs,sound:audio}} panel={panel} open={actions} ids={ids} act={act} auto={auto} automate={automate} notify={notify}/>}
       {p&&poker&&<poker.Room p={p} network rounds={view.setup.rounds} ids={ids} open={actions} act={act} auto={auto} automate={automate}/>}
       {g&&(panel==='score'||panel==='result')&&<ScoreDialog network series={series} between={view.between} close={leavePanel} g={g} ids={ids} summary={panel==='result'} next={toRoom} history={()=>open('history')}/>}
@@ -223,7 +229,7 @@ export function Network({mode,prefs,close,toggleFull,fullscreen,avatar}:Props){
     <Entry initial={mode} prefs={prefs.rules} nickname={prefs.name} avatar={avatar} close={close} busy={busy} error={error} create={create} join={join}/>}
     {(retrying||startError||message)&&<button className="toast" role="status" onClick={()=>{if(retrying||startError)ask(true);else display('')}}>{startError||(retrying?'正在重连房主，点此退出房间':message)}</button>}
     {leaving&&link&&<Modal title={link.host?'解散房间':'退出房间'} icon={DoorOpen} className="narrow" close={()=>{if(!closing)ask(false)}} footer={<><button className="btn" disabled={closing} onClick={()=>ask(false)}>取消</button><button className="btn red" disabled={closing} onClick={exit}>{closing?'正在关闭…':link.host?'确认解散':'确认退出'}</button></>}>
-      <p>{link.host?'解散后，所有牌友将断开连接，房间金币与战绩一并结束。':'主动退出后，本场剩余对局由本地 AI 代打。'}单机豆子和存档不受影响。</p>
+      <p>{view?.setup.game==='dice'?link.host?'解散后，所有玩家将断开连接，骰盅和本局汇总会一并清除。':view.dice&&!view.dice.result?'退出后，你的骰子仍会计入本局汇总，下一局起不再参与。':'确认离开骰盅房间？':<>{link.host?'解散后，所有牌友将断开连接，房间金币与战绩一并结束。':'主动退出后，本场剩余对局由本地 AI 代打。'}单机豆子和存档不受影响。</>}</p>
     </Modal>}
   </div></TableReactions.Provider>
 }

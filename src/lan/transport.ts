@@ -105,7 +105,7 @@ export function createGuest(info:VisitorInfo):RoomLink{
   const send=async(body:Command|CloseAck):Promise<WireReply>=>native?
     JSON.parse(await nativeRequest('lanCall',{address,body:JSON.stringify(body)})):post('/table',body)
   const dispatch=async (c:Command):Promise<Reply>=>{
-    const body={...c,key,...(c.op==='join'?{code,name,avatar,all:ALL_GAMES}:{})}
+    const body={...c,key,...(c.op==='join'?{code,name,avatar,all:ALL_GAMES,dice:ALL_GAMES}:{})}
     const r=await send(body)
     if(c.op==='join'&&r.view){
       if(visitor&&location.hash!==`#${code}`)history.replaceState(null,'','#'+code)

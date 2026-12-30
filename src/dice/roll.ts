@@ -1,7 +1,7 @@
-export const minDice=1,maxDice=20
+export const minDice=1,maxDice=99
 export const validCount=(n:number)=>Number.isInteger(n)&&n>=minDice&&n<=maxDice
 export function rollDice(n:number,random=(pool:Uint8Array)=>crypto.getRandomValues(pool)){
-  if(!validCount(n))throw new RangeError('请选择 1～20 颗骰子')
+  if(!validCount(n))throw new RangeError(`请选择 ${minDice}～${maxDice} 颗骰子`)
   const values:number[]=[],bytes=new Uint8Array(32)
   // Only 0…251 is evenly divisible into six outcomes.
   while(values.length<n){

@@ -1,0 +1,58 @@
+.room-dice{padding:clamp(10px,3dvh,32px) 12px;display:flex;align-items:safe center;justify-content:center;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cup-breakdown .cup-player .reaction-pop{width:110%;height:110%;left:-5%;bottom:0}
+@media(max-width:735px) and (orientation:portrait){
+  .network-app:has(.room-dice) header{height:48px;flex-wrap:nowrap;padding:5px 10px;gap:10px}
+  .network-app:has(.room-dice) nav{width:auto;order:0;gap:4px}.network-app:has(.room-dice) nav button{padding:0 4px;height:34px}
+  .network-app:has(.room-dice) .header-tools{gap:2px}
+}
+.room-dice .cup-panel{width:min(880px,100%);margin:auto;flex:none;padding:clamp(14px,2.3vw,24px);background:linear-gradient(140deg,#fffcf3,#fffef9 54%,#edf3e6);color:#1d4438}
+.cup-title,.cup-title h2,.cup-roster h3,.cup-roster>div>div,.cup-roster small,.cup-player,.cup-next{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cup-title{margin-bottom:16px}.cup-title h2{font-size:22px;letter-spacing:2px;color:#174c3a}.cup-title h2 svg{color:#997034}.cup-title>span,.cup-roster h3 span{font-size:14px;color:#736445;font-weight:600;font-variant-numeric:tabular-nums}
+.cup-play{display:grid;grid-template-columns:1.14fr 1fr;gap:20px 26px;grid-template-rows:auto 1fr}
+.cup-private{display:grid;gap:17px;min-width:0;grid-area:1/1/3/2;grid-template-rows:1fr auto}.cup-private .dice-stage{min-height:clamp(225px,37dvh,390px)}
+.cup-actions{min-width:0;align-self:end;grid-area:2/2}
+.cup-actions .dice-buttons button{flex:1;font-size:17px;height:52px;letter-spacing:.03em;gap:6px}
+.cup-actions .dice-buttons button:enabled:active{transform:translateY(2px)}.cup-actions button:disabled{opacity:.58}
+.cup-actions .dice-buttons svg{width:19px;height:19px}.cup-actions .open-all{color:#fcf6d3;background:linear-gradient(#298165,#105641);border:1px solid #174f3d;box-shadow:inset 0 1px #79b580,0 3px #0b392e}
+.cup-actions .reveal-btn{background:linear-gradient(#fffbea,#f7eccc);border:1px solid #bfac7e;box-shadow:inset 0 2px #fff,0 3px #ab9768;color:#624520}
+.cup-actions .dice-end{margin-top:7px}.cup-actions .dice-icon{width:30px;height:30px}.cup-actions .dice-icon svg{width:17px;height:17px}
+.cup-rule{font-size:13px;color:#78684c;text-align:center;margin-top:13px}
+.cup-roster{grid-area:1/2;min-width:0}.cup-roster h3{font-size:16px;margin-bottom:10px}.cup-roster h3 span{color:#116c4f}
+.cup-roster>div{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.cup-roster>div>div{min-width:0;padding:8px 7px;background:#f4f0e3;border-radius:12px;border:1px solid #e5ddc8}
+.cup-roster>div>.has-rolled{background:#e2f3e8;border-color:#c3dfc9}.cup-roster small{font-size:12px;flex:none;color:#756242;gap:1px}.has-rolled small{color:#186648}
+.cup-player{min-width:0;justify-content:flex-start;white-space:nowrap;position:relative;gap:5px;font-size:14px}.cup-player>span{width:32px;aspect-ratio:1;flex:none;position:relative;display:block}
+.cup-player>span>img,.cup-player>span>svg{display:block;width:100%;height:100%;object-fit:cover;border:1px solid #b5af8a;border-radius:50%}.cup-player b{overflow:hidden;text-overflow:ellipsis}
+.cup-player em{font-style:normal;font-size:10px;background:#1c7152;color:#fff9e2;padding:1px 4px;border-radius:5px}.cup-player .reaction-pop{width:43px;height:43px;left:-3px;bottom:2px}
+.cup-panel.opened{width:min(730px,100%)}.cup-banner{text-align:center;padding:17px 18px 19px;border-radius:20px;background:radial-gradient(ellipse at 42% 0,#27795b,#114e40 74%,#0b3b35);box-shadow:inset 0 0 0 1px #937035,inset 0 0 0 4px #f4d68f,inset 0 0 0 6px #b28845;color:#ffefba}
+.cup-banner>span{display:block;font-size:13px;letter-spacing:.05em}.cup-banner>b{display:block;margin:3px 0 13px;font-size:clamp(17px,4.9vw,24px);letter-spacing:1px;color:#fff6d9}
+.cup-banner .dice-stats>div{color:#fff0b9;background:#052e2459;box-shadow:none;border-color:#fff6ca40}.cup-banner .dice-stats .hit{background:#e7ffdb14;color:#fff9ce}.cup-banner .dice-pip{font-size:clamp(21px,6.5vw,28px)}
+.cup-breakdown{width:100%;table-layout:fixed;border-spacing:0;margin:14px 0 18px;font-size:16px;font-variant-numeric:tabular-nums}
+.cup-breakdown th,.cup-breakdown td{padding:8px 1px;text-align:center;border-bottom:1px solid #e6e3d6;vertical-align:middle}.cup-breakdown th:first-child{width:29%;text-align:left;padding-left:9px}.cup-breakdown :is(td,th):last-child{width:12.5%;color:#80531f;font-weight:bold}
+.cup-breakdown thead th{font-size:13px;color:#756349}.cup-breakdown .dice-pip{margin:0 auto;font-size:clamp(18px,5.5vw,24px)}.cup-breakdown .no-hit{color:#b1aa99}.cup-breakdown .own-cup{background:#ebf5e6}.cup-breakdown small{display:block;font-size:11px;font-weight:500;line-height:1.25;margin-left:37px;color:#866124}
+.cup-breakdown tfoot{font-weight:700;color:#115a3b}.cup-breakdown tfoot th{font-size:14px}.cup-next{justify-content:center;font-size:14px;gap:18px;color:#76633e;min-height:34px}.cup-next .btn{min-width:140px}
+@media(max-width:735px){
+  .room-dice{padding:12px 9px 22px}.cup-title{margin-bottom:11px}.cup-title h2{font-size:19px}.cup-title>span,.cup-roster h3 span{font-size:13px}
+  .cup-play{display:flex;flex-direction:column;gap:13px}.cup-actions{width:100%}.cup-actions .dice-buttons button{height:46px;font-size:16px}.cup-rule{font-size:12px;margin-top:10px}
+  .cup-private{gap:12px}.cup-private .dice-stage{min-height:clamp(158px,31dvh,290px);padding:15px 12px}.cup-private .tray-message{font-size:13px;height:21px}.cup-private .dice-stats>div{padding:6px 0;gap:5px}.cup-private .dice-stats .dice-pip{font-size:clamp(21px,6vw,29px)}
+  .cup-roster h3{font-size:14px;margin-bottom:6px}.cup-roster>div{gap:5px}.cup-roster>div>div{gap:3px;padding:5px 6px}.cup-player{font-size:13px;gap:4px}.cup-player>span{width:27px}.cup-roster small{font-size:11px}
+  .cup-breakdown{font-size:14px;margin:9px 0 13px}.cup-breakdown th,.cup-breakdown td{padding-block:7px}.cup-breakdown th:first-child{padding-left:3px}.cup-breakdown small{margin-left:31px;font-size:10px}.cup-breakdown tfoot th{font-size:13px}
+  .cup-banner{padding:13px}.cup-banner>b{margin:1px 0 9px}.cup-banner .dice-stats{gap:4px}.cup-banner .dice-stats>div{padding:6px 0;gap:5px;border-radius:11px}.cup-banner .dice-stats strong{font-size:17px}
+}
+@media(max-width:469px){
+  .lan-games{gap:5px}.room-dice .cup-panel{padding:12px 11px 16px}.cup-breakdown .cup-player{font-size:12px}.cup-breakdown .cup-player>span{width:23px}.cup-breakdown small{margin-left:27px}
+  .cup-breakdown th:first-child{width:30%}.cup-breakdown :is(td,th):last-child{width:13%}.cup-breakdown tr>td{font-size:13px}
+}
+@media(max-width:365px){
+  .lan-games button{font-size:12px}.cup-breakdown .cup-player>span{width:18px}.cup-breakdown small{margin-left:0}.cup-breakdown tr>td{font-size:12px}.cup-player em{padding:0 2px}
+  .cup-actions .dice-buttons button{font-size:15px}.cup-private .tray-message{font-size:12px}.cup-actions .dice-end{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:575px) and (min-width:510px){
+  .room-dice{padding:6px 10px 12px}.room-dice .cup-panel{padding:9px 13px 14px}.cup-title{margin-bottom:7px}.cup-title h2{font-size:16px}
+  .cup-play{display:grid;gap:10px 14px;grid-template-columns:1.05fr 1fr;grid-template-rows:auto 1fr}
+  .cup-private{gap:10px}.cup-private .dice-stage{min-height:clamp(131px,43dvh,210px);padding:13px 12px}.cup-private .tray-message{height:19px;font-size:12px}
+  .cup-private .dice-stats .dice-pip{font-size:19px}.cup-private .dice-stats>div{padding:5px 0;gap:4px}.cup-private .dice-stats strong{font-size:15px}
+  .cup-actions .dice-buttons button{height:39px;font-size:14px;gap:3px}.cup-rule{font-size:11px;margin-top:8px}.cup-actions .dice-end{margin-top:4px}
+  .cup-roster>div>div{padding:4px}.cup-roster h3{font-size:13px;margin-bottom:4px}.cup-roster .cup-player>span{width:22px}.cup-roster .cup-player{font-size:12px}
+  .cup-banner{padding:10px 15px}.cup-banner>span,.cup-banner>b{display:inline;font-size:14px;margin:0 5px}.cup-banner .dice-stats{margin-top:5px}.cup-banner .dice-stats>div{display:flex;justify-content:center;align-items:center;gap:7px;padding:5px 0}.cup-banner .dice-pip{font-size:19px}.cup-banner .dice-stats strong{font-size:16px}
+  .cup-breakdown{margin:6px 0 10px}.cup-breakdown td,.cup-breakdown th{padding-block:4px}
+}

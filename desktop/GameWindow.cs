@@ -139,7 +139,7 @@ namespace Chuanma {
             if (body.Length > 131072) throw new ArgumentException();
             using (var req = new HttpRequestMessage(list ? HttpMethod.Get : HttpMethod.Post, dest)) {
                 if (!list) req.Content = new StringContent(body, Encoding.UTF8, JsonType);
-                req.Headers.UserAgent.ParseAdd("Chuanma/3.2");
+                req.Headers.UserAgent.ParseAdd("Chuanma/3.3");
                 foreach (var pair in (Dictionary<string,object>)data["headers"]) {
                     var value = (string)pair.Value;
                     if (pair.Key == "Content-Type" && value == JsonType) continue;

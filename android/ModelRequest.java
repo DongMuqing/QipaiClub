@@ -58,7 +58,7 @@ final class ModelRequest {
             c.setConnectTimeout(16000);
             c.setReadTimeout(list ? 19000 : 54000);
             c.setRequestMethod(method);
-            c.setRequestProperty("User-Agent", "Chuanma/3.2 Android");
+            c.setRequestProperty("User-Agent", "Chuanma/3.3 Android");
             JSONObject pairs = data.getJSONObject("headers");
             for (Iterator<String> keys = pairs.keys(); keys.hasNext();) {
                 String k = keys.next(), v = pairs.getString(k);
