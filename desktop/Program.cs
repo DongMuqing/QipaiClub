@@ -10,8 +10,8 @@ using System.Net;
 
 [assembly: AssemblyTitle(Chuanma.Program.Title)]
 [assembly: AssemblyProduct(Chuanma.Program.Title)]
-[assembly: AssemblyVersion("3.1.0.0")]
-[assembly: AssemblyFileVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.1.1.0")]
+[assembly: AssemblyFileVersion("3.1.1.0")]
 
 namespace Chuanma {
     internal static class Program {

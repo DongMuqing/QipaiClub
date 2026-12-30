@@ -74,7 +74,7 @@ npm run test:release
 
 [打包脚本](../scripts/package.mjs) 核对 EXE 和 APK 内的页面与当前网页构建一致，再按允许的文件列表压缩并逐项解压比对。[发行测试](../tests/release.mjs) 复核校验清单、单独附件和解压后文件，实际启动本地网页服务和 EXE，测试开房、入座、换牌、解散、模型请求和系统加密存储。源码由 GitHub 根据版本标签提供。
 
-在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.1.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
+在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.1.1-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
 
 ## 验证规则与界面
 
@@ -97,6 +97,7 @@ npm test
 | `test:opening`、`test:reactions` | 四位玩家同时选牌和定缺、表情、弃牌保密和结算亮牌 |
 | `test:series` | 自定义底豆、封顶、盲注和局数，局间暂停、恢复、下一场归零 |
 | `test:lan`、`test:lan-full` | 独立客户端入座、刷新续座、八人炸金花和九人德州的结算一致性 |
+| `test:room-close` | 延迟客席接收解散通知、离线超时和重新开房 |
 | `test:desktop`、`test:desktop-lan` | Windows 程序、模型请求、加密存储及与浏览器互相开房 |
 | `test:android`、`test:android-table`、`test:android-art` | 安卓启动、密钥存储、横屏、表情、图片选择和恢复 |
 | `test:android-scan`、`test:android-lan`、`test:native-lan` | 安卓扫码、截图识别、与浏览器和 Windows 双向联机 |

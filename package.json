@@ -1,7 +1,7 @@
 {
   "name": "qipai-club",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "棋牌小馆 · 四川麻将、炸金花和德州扑克，支持离线单机、局域网联机和 AI 对战",
   "repository": "github:DongMuqing/QipaiClub",
   "homepage": "https://github.com/DongMuqing/QipaiClub#readme",
@@ -27,6 +27,7 @@
     "test:android-table": "node tests/android-table.mjs",
     "test:android-art": "node tests/android-art.mjs",
     "test:lan": "node tests/lan-browser.mjs",
+    "test:room-close": "node tests/room-close.mjs",
     "test:lan-full": "node tests/lan-full.mjs",
     "test:appearance": "node tests/appearance.mjs",
     "test:layout": "node tests/seat-layout.mjs",

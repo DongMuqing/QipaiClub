@@ -29,11 +29,24 @@ export function parseInvite(input:string,code:string){
 }
 export type RoomLink={host:boolean;code:string;addresses:string[];dispatch:(c:Command)=>Promise<Reply>;end:()=>void;dismiss?:()=>Promise<void>}
 interface Packet{ticket:number;body:string}
+type CloseAck={op:'ackClose';key:string}
+type WireReply=Reply & {ackClose?:boolean}
 export async function createHost(setup:Setup,name:string,avatar:number,onError:(e:string)=>void):Promise<RoomLink>{
   const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)
   const core=new RoomCore(setup,code,name,avatar)
   const {addresses,key}=await bridge('lanOpen') as {addresses:string[];key:string}
   let closed=false
+  const pendingClose=new Set<string>()
+  let finishDismissal:(()=>void)|undefined
+  const receive=(c:Command|CloseAck):WireReply=>{
+    if(c?.op==='ackClose'){
+      if(pendingClose.delete(c.key)&&!pendingClose.size)finishDismissal?.()
+      return {ok:true}
+    }
+    const reply=core.dispatch(c)
+    if(core.closed&&c?.key&&pendingClose.has(c.key))return {...reply,ackClose:true}
+    return reply
+  }
   async function serve(){
     let results:Packet[]=[],failures=0
     while(!closed){
@@ -41,7 +54,7 @@ export async function createHost(setup:Setup,name:string,avatar:number,onError:(
         const packets:Packet[]=await bridge('lanSync',{key,results})
         if(closed)return
         results=packets.map(({ticket,body})=>{
-          try{return {ticket,body:JSON.stringify(core.dispatch(JSON.parse(body)))}}
+          try{return {ticket,body:JSON.stringify(receive(JSON.parse(body)))}}
           catch{return {ticket,body:JSON.stringify({error:'无效的游戏请求'})}}
         })
         failures=0
@@ -57,13 +70,21 @@ export async function createHost(setup:Setup,name:string,avatar:number,onError:(
   const end=()=>{
     if(closed)return
     closed=core.closed=true;clearInterval(ticker);window.removeEventListener('pagehide',end)
+    finishDismissal?.()
     stop=bridge('lanClose',{key}).catch(()=>{})
   }
-  // Guests poll every 420 ms. Give them two chances to receive the final
-  // 'gone' reply before releasing the listener. Page exit still closes at once.
+  // WebViews can pause polling while rotating or rendering. Keep serving the
+  // closing notice until each online guest acknowledges it, with a deadline
+  // for disconnected guests and older clients. Page exit still closes at once.
   const dismiss=async()=>{
     core.closed=true
-    if(core.members.some((m,i)=>i>0&&!m.empty&&!m.bot&&m.online))await new Promise(ok=>setTimeout(ok,1050))
+    for(const m of core.members)if(m.secret&&m.online&&!m.empty&&!m.bot)pendingClose.add(m.secret)
+    if(pendingClose.size)await new Promise<void>(resolve=>{
+      const timeout=setTimeout(()=>finishDismissal?.(),5000)
+      finishDismissal=()=>{
+        clearTimeout(timeout);pendingClose.clear();finishDismissal=undefined;resolve()
+      }
+    })
     end();await stop
   }
   window.addEventListener('pagehide',end)
@@ -81,14 +102,19 @@ export function lastVisit():VisitorInfo|undefined{
 export function forget(){try{sessionStorage.removeItem(guestSlot)}catch{ /* storage can be disabled */ }}
 export function createGuest(info:VisitorInfo):RoomLink{
   const {address,code,key,name,avatar}=info
+  const send=async(body:Command|CloseAck):Promise<WireReply>=>native?
+    JSON.parse(await nativeRequest('lanCall',{address,body:JSON.stringify(body)})):post('/table',body)
   const dispatch=async (c:Command):Promise<Reply>=>{
     const body={...c,key,...(c.op==='join'?{code,name,avatar,all:ALL_GAMES}:{})}
-    const r:Reply=native?JSON.parse(await nativeRequest('lanCall',{address,body:JSON.stringify(body)})):await post('/table',body)
+    const r=await send(body)
     if(c.op==='join'&&r.view){
       if(visitor&&location.hash!==`#${code}`)history.replaceState(null,'','#'+code)
       try{sessionStorage.setItem(guestSlot,JSON.stringify(info))}catch{/* continue in memory */}
     }
-    if(r.gone)forget()
+    if(r.gone){
+      forget()
+      if(r.ackClose)void send({op:'ackClose',key}).catch(()=>{})
+    }
     return r
   }
   return {host:false,code,addresses:[address],dispatch,end:()=>{}}

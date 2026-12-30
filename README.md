@@ -19,14 +19,14 @@
 
 三个平台都包含全部玩法。单机无需注册，也无需配置 API 密钥。
 
-| v3.1.0 下载 | 如何运行 | 可直接开房 |
+| v3.1.1 下载 | 如何运行 | 可直接开房 |
 | --- | --- | :---: |
-| [Windows x64 · EXE](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.0/QipaiClub-v3.1.0-windows-x64.exe) | 在 Windows 10 / 11 上双击运行，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和 .NET Framework 4.8 | 可以 |
-| [Android · APK](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.0/QipaiClub-v3.1.0-android.apk) | Android 8.0 及以上，安装后打开。建议保持系统 WebView 更新 | 可以 |
-| [浏览器 · 单文件 HTML](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.0/QipaiClub-v3.1.0-web.html) | 下载后用现代浏览器打开，可离线单机或加入已有房间 | 需本地服务 |
-| [完整包 · ZIP](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.0/QipaiClub-v3.1.0-bundle.zip) | 含以上三个文件、本地网页服务和第三方许可。解压后运行 `node server.mjs --portable`，Windows 也可双击 `启动本地网页版.cmd` | 可以 |
+| [Windows x64 · EXE](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-windows-x64.exe) | 在 Windows 10 / 11 上双击运行，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和 .NET Framework 4.8 | 可以 |
+| [Android · APK](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-android.apk) | Android 8.0 及以上，安装后打开。建议保持系统 WebView 更新 | 可以 |
+| [浏览器 · 单文件 HTML](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-web.html) | 下载后用现代浏览器打开，可离线单机或加入已有房间 | 需本地服务 |
+| [完整包 · ZIP](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-bundle.zip) | 含以上三个文件、本地网页服务和第三方许可。解压后运行 `node server.mjs --portable`，Windows 也可双击 `启动本地网页版.cmd` | 可以 |
 
-网页服务需要 [Node.js](https://nodejs.org/)，推荐 22 或 24。默认访问 <http://127.0.0.1:5173/>，使用期间请保留服务窗口。Windows 程序未签署发布者证书，首次打开可能出现系统提示。可从 [版本页](https://github.com/DongMuqing/QipaiClub/releases/tag/v3.1.0) 下载 [SHA-256 校验清单](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.0/SHA256SUMS.txt) 核对文件。
+网页服务需要 [Node.js](https://nodejs.org/)，推荐 22 或 24。默认访问 <http://127.0.0.1:5173/>，使用期间请保留服务窗口。Windows 程序未签署发布者证书，首次打开可能出现系统提示。可从 [版本页](https://github.com/DongMuqing/QipaiClub/releases/tag/v3.1.1) 下载 [SHA-256 校验清单](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/SHA256SUMS.txt) 核对文件。
 
 ## 运行界面
 
