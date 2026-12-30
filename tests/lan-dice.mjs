@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
@@ -34,7 +35,7 @@ try{
   await host.goto(url);await click(host,'创建房间');await click(host,'摇骰子')
   assert.equal(await host.getByLabel('初始金币').count(),0)
   assert.equal(await host.getByLabel('每人骰子').inputValue(),'5')
-  await host.getByLabel('房间人数上限').selectOption('9')
+  await pick(host.getByLabel('房间人数上限'),'9')
   for(const n of ['0','1.5','100']){await host.getByLabel('每人骰子').fill(n);assert(await btn(host,'开设房间').isDisabled())}
   await click(host,'99 颗');await host.getByLabel('连续局数').fill('3')
   await host.getByLabel('我的昵称').fill(names[0]);await host.locator('.lan-title h2').click();await shot(host,'create')

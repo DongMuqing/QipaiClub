@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
@@ -15,7 +16,7 @@ const dialog=page.getByRole('dialog')
 const click=(name,scope=page)=>scope.getByRole('button',{name,exact:true}).click()
 const model=id=>dialog.getByLabel('模型 ID',{exact:true}).fill(id)
 const test=async(selector='.success')=>{await click('测试连接',dialog);await dialog.locator(selector).waitFor()}
-const protocol=p=>dialog.getByLabel('接口协议').selectOption(p)
+const protocol=p=>pick(dialog.getByLabel('接口协议'),p)
 const check=name=>dialog.getByRole('checkbox',{name,exact:true})
 const last=()=>mock.calls.at(-1)
 const capture=name=>page.screenshot({path:`${dir}/${name}.png`})

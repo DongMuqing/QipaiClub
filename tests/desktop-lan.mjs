@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import {chromium} from 'playwright-core'
 import {execFile} from 'node:child_process'
 import {strict as assert} from 'node:assert'
@@ -18,7 +19,7 @@ try{
   for(const {key,name,out} of editions){
     const dir='.cache/desktop-test-'+key
     const host=await page(),peer=await page()
-    await host.goto(url);await click(host,'创建房间');await host.getByLabel('真人席位').selectOption('2');await click(host,'开设房间')
+    await host.goto(url);await click(host,'创建房间');await pick(host.getByLabel('真人席位'),'2');await click(host,'开设房间')
     const address=new URL(await host.locator('.lan-invite code').innerText());address.hostname='127.0.0.1'
     const id=`${dir}/lan-${address.hash.slice(1)}`
     const job=promisify(execFile)(resolve(out,name+'.exe'),['--self-test'],{windowsHide:true,timeout:88000,env:{...process.env,CHUANMA_TEST_JOIN:address.href}})

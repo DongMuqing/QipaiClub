@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot, Check, ChevronLeft, ChevronRight, Eye, EyeOff, LoaderCircle, PencilLine, Plus, Search, ShieldCheck, Trash2, Zap } from 'lucide-react'
+import { Bot, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Globe, LoaderCircle, PencilLine, Plus, Search, ShieldCheck, Trash2, Zap } from 'lucide-react'
 import { testProvider, endpoint, discoverModels, cleanKey, isGrok } from '../ai/client'
 import { createProvider, desktop, native, localNames, mask, positions, presets, protocols, providerKeys, remember, tokenFor, type AIConfig, type Protocol, type Provider } from '../ai/providers'
 import {activeRegion,extraServices,manualModel,needsKey,resolveBrand,vendorKeys,vendors,type Vendor,type AuthMode} from '../ai/catalog'
@@ -7,6 +7,7 @@ import {parseEndpoint,authFor,type ModelInfo} from '../ai/wire'
 import './providers.css'
 import { seats } from '../game/tiles'
 import { Modal, Toggle } from './Controls'
+import {Picker} from './Picker'
 
 interface Props {
   home: boolean
@@ -18,8 +19,8 @@ interface Props {
 }
 const places = ALL_GAMES?Array.from({length:9},(_,i)=>i):seats
 const opponents = places.slice(1)
-const groups=[['vendor','模型厂商','直连接口'],['relay','中转服务','多厂商模型'],['local','本地服务','在当前设备运行'],['decision','决策模型','从合法选项中选择']] as const
-const categories=[['all','全部'],['vendor','厂商'],['relay','中转'],['local','本地'],['decision','决策']] as const
+const groups=[['vendor','模型厂商','直连接口'],['local','本地服务','在当前设备运行'],['decision','决策模型','从合法选项中选择']] as const
+const categories=[['all','全部'],['vendor','厂商'],['local','本地'],['decision','决策']] as const
 const available=(p:Provider)=>!needsKey(p)||!!tokenFor(p.id)
 const authLabels={auto:'按协议自动选择',bearer:'Authorization · Bearer','x-api-key':'x-api-key','api-key':'api-key','x-goog-api-key':'x-goog-api-key',both:'x-api-key + Bearer'}
 function originOf(url:string){try{return new URL(url).origin}catch{return ''}}
@@ -132,26 +133,24 @@ function ProviderForm({p,config,save,close,back,retry,source}:Props & {p:Provide
     <button className="btn gold" disabled={busy||listing} onClick={()=>apply()}><Check/>保存</button>
   </>}>
     <div className="provider-heading"><img src={spec.icon} alt=""/>{spec.name}
-      <small>{spec.group==='custom'?'自定义中转站':groups.find(g=>g[0]===spec.group)?.[1]}</small>
+      <small>{spec.group==='custom'?'自定义接口':groups.find(g=>g[0]===spec.group)?.[1]}</small>
     </div>
     {spec.hint&&<p className="spec-note">{spec.hint}</p>}
     <div className="form-grid">
       <label>供应商名称<input value={draft.name} maxLength={32} placeholder={p.kind==='custom'?'自定义（可选）':'供应商名称'} onChange={e=>update({name:e.target.value})}/></label>
-      <label>接口协议<select value={draft.protocol} onChange={e=>chooseProtocol(e.target.value as Protocol)}>
-        {choices.map(v=><option key={v} value={v}>{protocols[v]}</option>)}
-      </select></label>
-      {Object.keys(spec.regions).length>1&&<label className="wide">地区或套餐<select value={region} onChange={e=>chooseRegion(e.target.value)}>
-        {Object.keys(spec.regions).map(k=><option key={k} value={k}>{k}</option>)}
-      </select></label>}
+      <label>接口协议<Picker label="接口协议" value={draft.protocol} set={chooseProtocol}
+        options={choices.map(v=>({value:v,label:protocols[v]}))}/></label>
+      {Object.keys(spec.regions).length>1&&<label className="wide">地区或套餐<Picker label="地区或套餐" icon={Globe}
+        value={region} set={chooseRegion} options={Object.keys(spec.regions).map(k=>({value:k,label:k}))}/></label>}
       <label className="wide">API 地址<input autoComplete="off" spellCheck={false} value={draft.url} placeholder={p.kind==='azure'?'https://your-resource.openai.azure.com':'https://api.example.com/v1'} onChange={e=>enterUrl(e.target.value)} onBlur={()=>{if(token)tokenOrigin.current=originOf(draft.url)}}/></label>
       <div className={'wide model-picker'+(manual?' manual':'')}><label>模型 ID<input aria-label="模型 ID" autoComplete="off" value={draft.model} spellCheck={false} maxLength={240} placeholder={manual?'请填写真实模型 ID':'输入或获取可用模型'} onChange={e=>update({model:e.target.value})}/></label>
         {!manual&&<button className="btn" onClick={discover} disabled={listing||busy}>{listing&&<LoaderCircle className="spin"/>}获取模型</button>}
       </div>
       {manual&&!decision&&<small className="wide model-tip">当前接口没有可用的模型列表，请按控制台填写模型 ID。</small>}
       {listPath&&originOf(listPath)!==originOf(next.url)&&<small className="wide model-tip">获取模型时将使用厂商的统一列表地址 {listPath}。</small>}
-      {models.length>0&&<label className="wide available-models">可用模型 · {models.length} 个<select aria-label="可用模型" value={models.includes(next.model)?next.model:''} onChange={e=>update({model:e.target.value})}>
-        <option value="" disabled>请选择模型 ID</option>{models.map(id=><option key={id} value={id}>{id}</option>)}
-      </select></label>}
+      {models.length>0&&<label className="wide available-models">可用模型 · {models.length} 个<Picker label="可用模型" icon={Bot}
+        placeholder="请选择模型 ID" value={next.model} set={model=>update({model})}
+        options={entries.map(({id,vendor})=>({value:id,label:id,icon:vendor?vendors[vendor].icon:undefined}))}/></label>}
       {!!next.model&&models.length>0&&!models.includes(next.model)&&<small className="wide model-tip">此 ID 不在返回的模型列表中。请用「获取模型」核对模型 ID。</small>}
       <label className="wide">API Token<span className="secret-field">
         <input spellCheck={false} autoComplete="off" aria-label="API Token" value={token} type={show?'text':'password'} placeholder={needsKey(next)?'粘贴你的 API Token':'本地服务可留空'} onChange={e=>{update({});tokenOrigin.current=originOf(draft.url);setToken(e.target.value)}}/>
@@ -159,20 +158,18 @@ function ProviderForm({p,config,save,close,back,retry,source}:Props & {p:Provide
       </span></label>
       <div className="wide brand-choice">
         <img src={brand.icon} alt=""/><span>对战头像<strong>{brand.name}</strong></span>
-        <select aria-label="模型厂商" value={draft.vendor??''} onChange={e=>update({vendor:(e.target.value||undefined) as Vendor|undefined})}>
-          <option value="">自动识别</option>{vendorKeys.map(k=><option value={k} key={k}>{vendors[k].name}</option>)}
-        </select>
+        <Picker<Vendor|''> label="模型厂商" icon={Bot} value={draft.vendor??''} set={vendor=>update({vendor:vendor||undefined})}
+          options={[{value:'',label:'自动识别'},...vendorKeys.map(k=>({value:k,label:vendors[k].name,icon:vendors[k].icon}))]}/>
       </div>
       <details className="wide format-preview"><summary>请求格式 · {authLabels[authFor(next)]}</summary>
         <code>POST {path||'请核对 API 地址'}</code>
         {listPath&&<code>GET {listPath}</code>}
-        <label>认证方式<select value={draft.auth??'auto'} onChange={e=>update({auth:e.target.value as AuthMode})}>
-          {Object.entries(authLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}
-        </select></label>
+        <label>认证方式<Picker label="认证方式" icon={ShieldCheck} value={draft.auth??'auto'} set={auth=>update({auth})}
+          options={(Object.keys(authLabels) as AuthMode[]).map(k=>({value:k,label:authLabels[k]}))}/></label>
       </details>
     </div>
     {native ? <label className="remember"><input type="checkbox" checked={draft.remembered} onChange={e=>update({remembered:e.target.checked})}/>用 {desktop?'Windows':'Android'} 加密并在此设备记住 Token</label> : <small className="security-note"><ShieldCheck size={15}/>Token 仅保留在当前标签页会话中。</small>}
-    {!decision&&<label className="remember"><input type="checkbox" aria-label="纯数字模式" checked={!!draft.numberOnly} onChange={e=>update({numberOnly:e.target.checked})}/>纯数字模式 · {isGrok(next)?'Grok 中转站出牌测试失败时可开启':'适用于不支持 JSON 的模型'}</label>}
+    {!decision&&<label className="remember"><input type="checkbox" aria-label="纯数字模式" checked={!!draft.numberOnly} onChange={e=>update({numberOnly:e.target.checked})}/>纯数字模式 · {isGrok(next)?'Grok 出牌测试失败时可开启':'适用于不支持 JSON 的模型'}</label>}
     {!native&&!window.chuanmaServer&&<p className="note">若服务限制浏览器跨域请求，请使用应用版或随包提供的「启动本地网页版」。</p>}
     <h3 className="section-title">对战座位 <small>{ALL_GAMES?'前 3 席对应麻将右、对、左家及扑克 2～4 号位':'可多选'}</small></h3>
     <div className="bindings">{opponents.map(i=><label key={i} className={binding.includes(i)?'bound':''}>
@@ -227,9 +224,15 @@ export function Providers(props:Props) {
       {!available(p) && <p className="error">本次会话需重新填写 Token <button className="text-btn" onClick={()=>edit(p)}>填写</button></p>}
     </div>)}</div>}
     {!filter && items.length>0 && <><h3 className="section-title">对战座位{ALL_GAMES&&<small>右、对、左家对应扑克 2～4 号位</small>}</h3>
-      <div className="seat-selectors">{opponents.map(i=><label key={i}>{positions[i]}<select aria-label={`${positions[i]}模型`} value={config.seats[i]||''} onChange={e=>save({...config,seats:places.map(n=>n===i?e.target.value:config.seats[n]||'')})}>
-        <option value="">{localNames[i]} · 本地 AI</option>{config.providers.map(p=><option key={p.id} value={p.id} disabled={!p.enabled||!available(p)}>{resolveBrand(p).name} · {p.model}{p.name!==resolveBrand(p).name&&` · ${p.name}`}{!p.enabled?'（已关闭）':''}</option>)}
-      </select></label>)}</div></>}
+      <div className="seat-selectors">{opponents.map(i=><label key={i}>{positions[i]}
+        <Picker label={`${positions[i]}模型`} value={config.seats[i]||''} icon={Bot}
+          set={id=>save({...config,seats:places.map(n=>n===i?id:config.seats[n]||'')})}
+          options={[{value:'',label:`${localNames[i]} · 本地 AI`},...config.providers.map(p=>{
+            const {name,icon}=resolveBrand(p)
+            return {value:p.id,label:`${name} · ${p.model}${p.name!==name?' · '+p.name:''}`,icon,
+              disabled:!p.enabled||!available(p),detail:!p.enabled?'已关闭':!available(p)?'未填 Token':''}
+          })]}/>
+      </label>)}</div></>}
     {groups.map(([key,title,subtitle])=>{
       const rows=candidates.filter(k=>presets[k].group===key)
       const others=key==='vendor'?extras:[]

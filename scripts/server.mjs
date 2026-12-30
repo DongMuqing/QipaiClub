@@ -31,7 +31,7 @@ async function relay(req,res){
     res.writeHead(400).end();return
   }
   if(method==='POST')JSON.parse(body)
-  const api=(dest.protocol==='https:'?https:http).request(dest,{method,headers:{...headers,'User-Agent':'Chuanma/3.3'},timeout:54000},response=>{
+  const api=(dest.protocol==='https:'?https:http).request(dest,{method,headers:{...headers,'User-Agent':'Chuanma/3.4'},timeout:54000},response=>{
     const status=response.statusCode??502
     if(status>=300&&status<400){response.resume();res.writeHead(502).end();return}
     const chunks=[];let size=0

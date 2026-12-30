@@ -139,7 +139,7 @@ namespace Chuanma {
             if (body.Length > 131072) throw new ArgumentException();
             using (var req = new HttpRequestMessage(list ? HttpMethod.Get : HttpMethod.Post, dest)) {
                 if (!list) req.Content = new StringContent(body, Encoding.UTF8, JsonType);
-                req.Headers.UserAgent.ParseAdd("Chuanma/3.3");
+                req.Headers.UserAgent.ParseAdd("Chuanma/3.4");
                 foreach (var pair in (Dictionary<string,object>)data["headers"]) {
                     var value = (string)pair.Value;
                     if (pair.Key == "Content-Type" && value == JsonType) continue;
@@ -248,10 +248,11 @@ namespace Chuanma {
                     await core.ExecuteScriptAsync("document.querySelector('.model-picker button').click()");
                     for (int i=0;i<70;i++) {
                         await Task.Delay(100);
-                        if (await core.ExecuteScriptAsync("!!document.querySelector('.available-models select')") == "true") break;
+                        if (await core.ExecuteScriptAsync("!!document.querySelector('.available-models .choice-trigger')") == "true") break;
                         if (i==69) throw new Exception("Model list: " + await core.ExecuteScriptAsync("document.querySelector('.provider-form .error')?.textContent"));
                     }
-                    await core.ExecuteScriptAsync("let a=document.querySelector('.available-models select');a.selectedIndex=1;a.dispatchEvent(new Event('change',{bubbles:true}))");
+                    await WaitElement(".available-models .choice-trigger",true);
+                    await WaitElement(".choice-sheet .choice-list button:enabled",true);
                     await Task.Delay(100);
                     await core.ExecuteScriptAsync("document.querySelectorAll('.provider-form .modal-footer button')[1].click()");
                     for (int i=0;i<80;i++) {

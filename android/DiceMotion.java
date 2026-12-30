@@ -10,19 +10,18 @@ import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
-import java.util.function.IntConsumer;
 
-// Only progress and the completed gesture leave the native layer.
+// Only a completed gesture leaves the native layer.
 final class DiceMotion implements SensorEventListener {
     private final SensorManager manager;
     private final Sensor accelerometer;
     private final Vibrator motor;
-    private final IntConsumer onProgress;
+    private final Runnable onShake;
     private final ShakeDetector detector = new ShakeDetector();
     private boolean visible, enabled, listening;
 
-    DiceMotion(Context context, IntConsumer onProgress) {
-        this.onProgress = onProgress;
+    DiceMotion(Context context, Runnable onShake) {
+        this.onShake = onShake;
         manager = context.getSystemService(SensorManager.class);
         accelerometer = manager == null ? null : manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         if (Build.VERSION.SDK_INT >= 31) {
@@ -81,7 +80,6 @@ final class DiceMotion implements SensorEventListener {
     @Override public void onAccuracyChanged(Sensor sensor, int accuracy) { }
     @Override public void onSensorChanged(SensorEvent event) {
         if (!enabled || !visible || !listening) return;
-        int ms = detector.sample(event.timestamp / 1000000L, event.values[0], event.values[1], event.values[2]);
-        if (ms >= 0) onProgress.accept(ms);
+        if (detector.sample(event.timestamp / 1000000L, event.values[0], event.values[1], event.values[2])) onShake.run();
     }
 }

@@ -1,52 +1,45 @@
 package cn.chuanma.game;
 
-// All times are elapsed milliseconds, taken from the sensor clock. A quiet
-// gap ends the gesture even if the sensor stopped delivering samples.
+// All times are elapsed milliseconds from the accelerometer clock. The first
+// pulse arms the cup and the return movement rolls it, with no hold timer.
 final class ShakeDetector {
-    static final int DURATION = 2000;
-    private static final int MAX_GAP = 460;
-    private long started = -1, lastHit = -1, previous = -1, mutedUntil;
+    private static final int MIN_GAP = 85, MAX_GAP = 630;
+    private long previous = -1, lastHit = -1, mutedUntil;
     private boolean consumed;
     private float x, y, z;
 
     void reset(long now) {
-        started = lastHit = previous = -1;
+        previous = lastHit = -1;
         consumed = false;
-        mutedUntil = now + 200;
+        mutedUntil = now + 320;
     }
 
-    // A tap also consumes the current gesture, even with haptics disabled.
+    // A tap consumes the gesture too, including when vibration is turned off.
     void rolled(long now) {
-        started = -1;
         lastHit = now;
         consumed = true;
+        mutedUntil = now + 1300;
     }
 
-    // -1 = no UI change, 0 = cancelled, DURATION = roll exactly once.
-    int sample(long now, float a, float b, float c) {
-        // Compare movement across at least 50 ms. A 100–200 Hz sensor can
-        // otherwise report tiny adjacent changes during a deliberate shake.
-        if (previous >= 0 && now - previous < 50) return -1;
+    boolean sample(long now, float a, float b, float c) {
+        // Compare across at least 50 ms so high-rate sensors see enough motion.
+        if (previous >= 0 && now - previous < 50) return false;
         float dx = a - x, dy = b - y, dz = c - z;
         x = a; y = b; z = c;
-        boolean fresh = previous < 0 || now - previous > MAX_GAP;
+        boolean fresh = previous < 0 || now - previous > 300;
         previous = now;
-        int change = -1;
         if (lastHit >= 0 && now - lastHit > MAX_GAP) {
-            if (started >= 0) change = 0;
-            started = lastHit = -1;
+            lastHit = -1;
             consumed = false;
         }
-        if (fresh || now < mutedUntil || (lastHit >= 0 && now - lastHit < 80)) return change;
-        // Reject steady gravity, a change in orientation, and sensor noise.
-        if (a*a + b*b + c*c < 15.5f*15.5f || dx*dx + dy*dy + dz*dz < 9f) return change;
-        lastHit = now;
-        if (consumed) return change;
-        if (started < 0) started = now;
-        if (now - started >= DURATION) {
-            rolled(now);
-            return DURATION;
-        }
-        return Math.max(1, (int)(now - started));
+        if (fresh) { lastHit = -1; consumed = false; return false; }
+        // Ignore normal gravity, tilts and steady acceleration.
+        if (a*a + b*b + c*c < 15.5f*15.5f || dx*dx + dy*dy + dz*dz < 9f) return false;
+        if (lastHit >= 0 && now - lastHit < MIN_GAP) return false;
+        if (consumed) { lastHit = now; return false; }
+        if (now < mutedUntil) return false;
+        if (lastHit < 0) { lastHit = now; return false; }
+        rolled(now);
+        return true;
     }
 }

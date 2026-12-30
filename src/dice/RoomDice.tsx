@@ -25,7 +25,7 @@ function MyCup({view:v,send,busy,sound}:Props){
   const [peek,setPeek]=useState(false),[rolling,animate]=useState(false)
   const timer=useRef(0)
   const [shortMotion]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const {feedback,motion,progress,motionButton,vibrationButton}=useDiceMotion(roll,()=>setPeek(false),rolling||!mine&&!busy)
+  const {feedback,motion,motionButton,vibrationButton}=useDiceMotion(roll,()=>setPeek(false),rolling||!mine&&!busy)
   useEffect(()=>()=>window.clearTimeout(timer.current),[])
   const rolled=players.filter(p=>p.rolled).length
   const stats=peek&&mine?tally(mine):undefined
@@ -38,10 +38,10 @@ function MyCup({view:v,send,busy,sound}:Props){
     },shortMotion?240:870)
   }
   function flip(){setPeek(!peek);feedback('reveal')}
-  const hint=rolling?'摇骰中…':stats?`${mine!.length} 颗 · 共 ${stats.total} 点`:mine?'已盖盅，点击查看自己的点数':motion?'持续摇动 2 秒，或点击摇骰':'点骰盅或按钮摇骰'
+  const hint=rolling?'摇骰中…':stats?`${mine!.length} 颗 · 共 ${stats.total} 点`:mine?'已盖盅，点击查看自己的点数':motion?'摇动手机，或点击摇骰':'点骰盅或按钮摇骰'
   return <div className="cup-play">
     <div className="cup-private">
-      <Tray heading={`我的骰盅 · ${v.setup.diceCount} 颗`} message={hint} values={peek?mine:undefined} progress={progress}
+      <Tray heading={`我的骰盅 · ${v.setup.diceCount} 颗`} message={hint} values={peek?mine:undefined}
         rolling={rolling} shortMotion={shortMotion} cupLabel={mine?'点击骰盅看自己的点数':'点击骰盅摇骰'} onCup={mine?flip:roll} disabled={busy}/>
       <DiceStats counts={stats?.counts}/>
     </div>
@@ -52,7 +52,7 @@ function MyCup({view:v,send,busy,sound}:Props){
         <button className="open-all" disabled={busy} onClick={()=>send({op:'revealDice',round:v.round})}><UsersRound/>全桌开盅</button>
       </div>
       <p className="cup-rule">任何人都能开盅，未摇的自动补摇。</p>
-      {android&&<div className="dice-end">{motionButton(rolling)}<span>{mine?'本局已摇':motion?'连续摇动 2 秒':'点击按钮摇骰'}</span>{vibrationButton(rolling)}</div>}
+      {android&&<div className="dice-end">{motionButton(rolling)}<span>{mine?'本局已摇':motion?'轻摇手机即可':'点击按钮摇骰'}</span>{vibrationButton(rolling)}</div>}
     </div>
     <section className="cup-roster">
       <h3>同桌玩家 <span aria-live="polite">已摇 {rolled} / {players.length}</span></h3>

@@ -30,13 +30,12 @@ try{
     await call('forward',port,port);forward=port
     await web.goto(invite.href);await press('进入房间');await press('准备')
     await clickBelow('开始游戏');await button('摇一摇');await capture('cup-host')
-    await shake(1450);await wait(850);await button('摇一摇')
     await shake();await button('看我的');await click('看我的');await label('各点数已汇总');await capture('cup-host-private')
     await press('摇一摇');await press('看我的');await press('全桌开盅');await check(198,0);await capture('cup-host-total')
     await click('开始下一局');await button('摇一摇');await click('全桌开盅');await check(198,2)
     await click('解散确认');await click('确认解散');await web.getByText('房间已解散').waitFor()
     await call('forward','--remove',port);forward=''
-    console.log('✓ 安卓开房每人 99 颗，短摇未触发、持续摇动触发、网页端开盅、两端核对汇总与下一局提前开盅')
+    console.log('✓ 安卓开房每人 99 颗，短摇触发、网页端开盅、两端核对汇总与下一局提前开盅')
   }
   if(!process.env.NO_ANDROID_GUEST){
     await reset(editions[0]);await click('加入房间');await web.goto(url);await press('创建房间');await press('摇骰子');await press('开设房间')

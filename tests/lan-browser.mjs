@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import {mkdir} from 'node:fs/promises'
@@ -44,7 +45,7 @@ try{
     await host.goto(url);await click(host,'创建房间')
     await host.getByLabel('我的昵称').fill('竹影')
     if(game!=='四川麻将'){await click(host,game);await click(host,count+' 人桌')}
-    await host.getByLabel('真人席位').selectOption('2')
+    await pick(host.getByLabel('真人席位'),'2')
     await host.getByLabel('初始金币').fill('8888')
     await host.getByLabel('连续局数').fill('1')
     await shot(host,'create-'+count);await click(host,'开设房间');await host.locator('.lan-invite code').waitFor()

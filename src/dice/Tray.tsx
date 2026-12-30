@@ -17,10 +17,10 @@ export function DiceStats({counts}:{counts?:readonly number[]}){
   </div>
 }
 interface TrayProps {
-  heading:string;message:string;values?:readonly number[];progress:number;rolling:boolean;shortMotion:boolean
+  heading:string;message:string;values?:readonly number[];rolling:boolean;shortMotion:boolean
   cupLabel:string;onCup:()=>void;disabled?:boolean;demo?:boolean
 }
-export function Tray({heading,message,values,progress,rolling,shortMotion,cupLabel,onCup,disabled,demo}:TrayProps){
+export function Tray({heading,message,values,rolling,shortMotion,cupLabel,onCup,disabled,demo}:TrayProps){
   const space=useRef<HTMLDivElement>(null)
   const [compact,resize]=useState(true)
   const n=values?.length||0
@@ -40,7 +40,6 @@ export function Tray({heading,message,values,progress,rolling,shortMotion,cupLab
         <Cup/>{demo&&<span className="cup-demo"><Pip value={4}/><Pip value={1}/></span>}
       </button>:compact?<div className="dice-summary"><div><b>{n}</b>颗骰子</div><i/><div><b>{tally(values).total}</b>总点数</div></div>:<DiceScene values={values} rolling={rolling&&!shortMotion}/>}
     </div>
-    {progress>0?<div className="tray-progress"><progress aria-label="摇动进度" value={progress} max={2000}/><span>{(Math.floor(progress/100)/10).toFixed(1)} / 2 秒</span></div>:
-      <output aria-live="polite" className="tray-message">{summary?'各点数已汇总':message}</output>}
+    <output aria-live="polite" className="tray-message">{summary?'各点数已汇总':message}</output>
   </div>
 }

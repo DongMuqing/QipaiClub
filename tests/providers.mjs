@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 import {createServer} from 'node:http'
@@ -71,11 +72,13 @@ async function fits(){
 try{
   await page.goto(url);assert.equal(await page.locator('.dice-entry').count(),0)
   await click('AI 供应商');await preset('xai').waitFor()
-  assert.equal(await dialog.locator('button[data-provider]').count(),74)
+  assert.equal(await dialog.locator('button[data-provider]').count(),48)
   await dialog.locator('.catalog-section img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())))
   assert.equal(await dialog.locator('.non-game-api').count(),1)
   await capture('catalog');await fits()
-  await click('中转');assert.equal(await dialog.locator('button[data-provider]').count(),26);assert(await preset('openrouter').isVisible())
+  assert.deepEqual(await dialog.locator('.catalog-categories button').allTextContents(),['全部','厂商','本地','决策'])
+  assert.doesNotMatch(await dialog.innerText(),/中转|OpenRouter|SiliconFlow|Vercel AI Gateway/)
+  await click('厂商');assert.equal(await dialog.locator('button[data-provider]').count(),34)
   await click('本地');assert.equal(await dialog.locator('button[data-provider]').count(),9)
   await click('决策');assert.equal(await dialog.locator('button[data-provider]').count(),5);await click('全部')
   for(const [width,height] of [[320,568],[390,844],[844,390]]){
@@ -85,22 +88,22 @@ try{
   await page.setViewportSize({width:1366,height:900})
   const search=input('查找供应商')
   await search.fill('智谱');assert(await preset('zhipu').isVisible());assert(!(await preset('xai').isVisible()))
-  await preset('zhipu').click();await region.selectOption('Coding Plan');await protocol.selectOption('responses')
+  await preset('zhipu').click();await pick(region,'Coding Plan');await pick(protocol,'responses')
   assert.equal(await urlField.inputValue(),'https://open.bigmodel.cn/api/v1');await click('返回')
   await search.fill('Grok');await preset('xai').click();assert.equal(await urlField.inputValue(),'https://api.x.ai/v1')
-  await protocol.selectOption('responses');assert.match(await path.textContent(),/api\.x\.ai\/v1\/responses$/)
+  await pick(protocol,'responses');assert.match(await path.textContent(),/api\.x\.ai\/v1\/responses$/)
   await click('返回');await search.fill('');await preset('vertex').click()
-  await region.selectOption('项目 · OAuth Token');await urlField.fill((await urlField.inputValue()).replace('{项目 ID}','my-project'))
-  await protocol.selectOption('anthropic');await model.fill('claude-sonnet-4');assert.match(await path.textContent(),/projects\/my-project\/locations\/global\/publishers\/anthropic\/models\/claude-sonnet-4:rawPredict$/)
+  await pick(region,'项目 · OAuth Token');await urlField.fill((await urlField.inputValue()).replace('{项目 ID}','my-project'))
+  await pick(protocol,'anthropic');await model.fill('claude-sonnet-4');assert.match(await path.textContent(),/projects\/my-project\/locations\/global\/publishers\/anthropic\/models\/claude-sonnet-4:rawPredict$/)
   await click('返回');await preset('magpie').click();assert.equal(await urlField.inputValue(),'http://127.0.0.1:3425/v1')
-  await protocol.selectOption('gemini');assert.equal(await urlField.inputValue(),'http://127.0.0.1:3425/v1beta');await click('返回')
+  await pick(protocol,'gemini');assert.equal(await urlField.inputValue(),'http://127.0.0.1:3425/v1beta');await click('返回')
   console.log('✓ 目录图标、手机布局、搜索、套餐联动与 Vertex AI、xAI、Magpie 地址')
   await click('自定义供应商');await token.fill(testToken);await urlField.fill(relay+'/messages');await model.fill('claude-haiku-4-5')
-  assert.equal(await protocol.inputValue(),'anthropic');const both=await test();assert(both.bearer&&both.apiKey&&both.path==='/messages')
+  assert.equal(await protocol.getAttribute('value'),'anthropic');const both=await test();assert(both.bearer&&both.apiKey&&both.path==='/messages')
   await dialog.locator('summary').click();const auth=dialog.getByLabel('认证方式')
-  await auth.selectOption('x-api-key');const only=await test();assert(only.apiKey&&!only.bearer)
-  await urlField.fill(relay+'/v1/responses');await auth.selectOption('api-key');const res=await test();assert(res.azure&&res.body.input)
-  await auth.selectOption('auto');await urlField.fill(relay+'/v1beta/models/gemini-2.5-flash:generateContent')
+  await pick(auth,'x-api-key');const only=await test();assert(only.apiKey&&!only.bearer)
+  await urlField.fill(relay+'/v1/responses');await pick(auth,'api-key');const res=await test();assert(res.azure&&res.body.input)
+  await pick(auth,'auto');await urlField.fill(relay+'/v1beta/models/gemini-2.5-flash:generateContent')
   assert.equal(await model.inputValue(),'gemini-2.5-flash');assert.equal(await brand.innerText(),'Gemini');await test()
   for(const end of ['systemone','decisions']){
     await urlField.fill(relay+'/v1/'+end);await model.fill('demo-choice');const result=await test()
@@ -117,9 +120,9 @@ try{
     }else{
       await dialog.locator('.copy-site').first().click();assert(await token.inputValue()===testToken);assert.equal(await model.inputValue(),'')
     }
-    await click('获取模型');await input('可用模型').selectOption(id);assert.equal(await input('可用模型').locator('option').count(),4)
-    assert.equal(await brand.innerText(),company);await input('模型厂商').selectOption('gemini');assert.equal(await brand.innerText(),'Gemini')
-    await input('模型厂商').selectOption('');assert.equal(await brand.innerText(),company)
+    await click('获取模型');assert.equal(await pick(input('可用模型'),id),3)
+    assert.equal(await brand.innerText(),company);await pick(input('模型厂商'),'gemini');assert.equal(await brand.innerText(),'Gemini')
+    await pick(input('模型厂商'),'');assert.equal(await brand.innerText(),company)
     expected.push(await dialog.locator('.brand-choice img').getAttribute('src'))
     await oneSeat(seat);const request=await test();assert.equal(request.body.model,id);assert.equal(request.path,'/api/v1/chat/completions')
     await click('保存');await dialog.locator('.provider-item').first().waitFor()

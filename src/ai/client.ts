@@ -55,7 +55,7 @@ export function serviceError(status:number,text:string,list=false) {
   else if(status>=300&&status<400)message='接口发生跳转，请填写跳转后的完整 API 地址'
   else if(status===404||status===405)message='未找到接口，请核对地址和协议，或切换到 Responses'
   else if(status===408||status===504)message='模型响应超时'
-  else if([400,422].includes(status)&&match(/response[_ .-]?format|json[_ .-]?schema|text\.format|structured outputs?|结构化输出/i))return new UnsupportedFormat('中转站不支持结构化输出，可改用纯数字模式')
+  else if([400,422].includes(status)&&match(/response[_ .-]?format|json[_ .-]?schema|text\.format|structured outputs?|结构化输出/i))return new UnsupportedFormat('当前服务不支持结构化输出，可改用纯数字模式')
   else if(status===400||status===422)message='模型 ID 或协议不兼容，请先获取模型并核对接口协议'
   else if(status===502)message='上游连接失败，请检查网络、证书与网关状态'
   else if(status>=500)message='供应商暂时无法处理请求'

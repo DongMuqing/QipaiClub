@@ -20,6 +20,7 @@ import { HelpDialog, HistoryDialog, NewDialog, ScoreDialog, SettingsDialog } fro
 import { Providers } from './ui/Providers'
 import { Appearance } from './ui/Appearance'
 import { Coin, Modal, type Panel } from './ui/Controls'
+import {closePicker} from './ui/Picker'
 import { MahjongRoom } from './ui/MahjongRoom'
 import { Lobby, WalletDialog } from './lobby/Lobby'
 import { beanTotals, done, getSession, record, replenish, saveKey, startingBeans, title, type Table } from './lobby/session'
@@ -126,6 +127,7 @@ function App(){
   useEffect(()=>{
     if(network)return
     window.gameBack=()=>{
+      if(closePicker())return true
       const modal=document.querySelector<HTMLButtonElement>('dialog[open] .modal-top .icon-btn')
       if(modal){modal.click();return true}
       if(panel){close();return true}

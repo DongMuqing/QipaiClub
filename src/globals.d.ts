@@ -13,7 +13,6 @@ interface Window {
   onNativeResult?: (data:{id:number;result:string;error?:string})=>void
   gameBack?: ()=>boolean
   onDiceShake?: ()=>void
-  onDiceProgress?: (ms:number)=>void
   onDicePause?: ()=>void
   chrome?: {
     webview?: {

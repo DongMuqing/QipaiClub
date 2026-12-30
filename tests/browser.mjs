@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
@@ -118,7 +119,7 @@ try {
   await click('牌局记录',modal);await click('计分',modal);await click('关闭',modal)
   await click('本局结算');await click('下一局',modal)
   await button('推荐').waitFor()
-  await click('牌局记录');await modal.locator('select').selectOption('1');await click('关闭',modal)
+  await click('牌局记录');await pick(modal.getByLabel('选择牌局'),'1');await click('关闭',modal)
   console.log('✓ 本地文件、换牌、定缺、保存与恢复、记分、托管、结算、历史与下一局')
 
   await click('大厅');await click('豆子账本');await modal.getByText(/血战到底.*第 1 局/).waitFor();await click('关闭',modal)
@@ -147,10 +148,10 @@ try {
   await click('自定义供应商',modal);await modal.getByLabel('供应商名称').fill('Local Relay');await modal.getByLabel('API 地址').fill(`${upstream}/v1/chat/completions/`)
   await modal.getByLabel('API Token',{exact:true}).fill('Bearer '+testToken)
   await modal.getByLabel('模型 ID').fill('custom-relay');await click('获取模型',modal)
-  await modal.getByLabel('可用模型',{exact:true}).selectOption('test-model');assert.equal(await modal.locator('.model-tip').count(),0)
+  await pick(modal.getByLabel('可用模型',{exact:true}),'test-model');assert.equal(await modal.locator('.model-tip').count(),0)
   await click('测试连接',modal);await modal.locator('.success').waitFor()
-  await modal.getByLabel('接口协议').selectOption('responses');await click('测试连接',modal);await modal.locator('.success').waitFor()
-  await modal.getByLabel('接口协议').selectOption('openai');await modal.getByLabel('模型 ID').fill('sse-model')
+  await pick(modal.getByLabel('接口协议'),'responses');await click('测试连接',modal);await modal.locator('.success').waitFor()
+  await pick(modal.getByLabel('接口协议'),'openai');await modal.getByLabel('模型 ID').fill('sse-model')
   await click('测试连接',modal);await modal.locator('.success').waitFor()
   assert.deepEqual(mock.calls.map(c=>c.mode),['list','openai','responses','openai']);mock.calls.length=0
   expectedHttpError=404;await modal.getByLabel('模型 ID').fill('missing-model');await click('测试连接',modal);await modal.getByText(/模型不可用/).waitFor()

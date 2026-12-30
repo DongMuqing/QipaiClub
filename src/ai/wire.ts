@@ -51,7 +51,7 @@ export function endpoint(p:Provider,list=false){
   if(model.length>240||/[\x00-\x1f\x7f]/.test(model))throw new Error('模型 ID 过长或含无效字符')
   if(p.protocol==='gemini'||(p.protocol==='anthropic'&&vertexModel(base))){
     const id=model.replace(/^models\//,'')
-    if(!id||id==='.'||id==='..'||/[/?#\\]/.test(id))throw new Error('请填写该协议的原始模型 ID。带路由前缀的中转模型可选 OpenAI 兼容')
+    if(!id||id==='.'||id==='..'||/[/?#\\]/.test(id))throw new Error('请填写该协议的原始模型 ID。带路由前缀的模型可选 OpenAI 兼容')
     return `${base}/models/${encodeURIComponent(id)}:${p.protocol==='gemini'?'generateContent':'rawPredict'}`
   }
   const suffix={openai:'chat/completions',responses:'responses',anthropic:'messages',decision:'systemone',decisions:'decisions'}[p.protocol]

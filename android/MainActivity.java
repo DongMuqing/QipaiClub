@@ -111,11 +111,9 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
         web = new WebView(this);
-        dice = new DiceMotion(this, ms -> {
+        dice = new DiceMotion(this, () -> {
             if (!destroyed && HOME.equals(web.getUrl())) {
-                web.evaluateJavascript(ms == ShakeDetector.DURATION
-                    ? "window.onDiceShake && window.onDiceShake()"
-                    : "window.onDiceProgress && window.onDiceProgress(" + ms + ")", null);
+                web.evaluateJavascript("window.onDiceShake && window.onDiceShake()", null);
             }
         });
         web.setBackgroundColor(0xfffbfaf5);

@@ -21,14 +21,14 @@
 .provider-heading{margin-bottom:12px}
 .modal.provider-form{width:min(535px,96vw)}
 .provider-form .form-grid{gap:11px 12px}
-.provider-form .form-grid label,.provider-form input,.provider-form select,.provider-form .model-picker{min-width:0;width:100%}
+.provider-form .form-grid label,.provider-form input,.provider-form .choice-trigger,.provider-form .model-picker{min-width:0;width:100%}
 .provider-form input[type=checkbox]{width:16px;flex:none}
 .provider-form .model-picker.manual{display:block}
 .spec-note{background:#f2eee4;color:#746248;font-size:12px;line-height:1.55;margin:0 0 14px;padding:9px 12px;border-radius:10px}
 .brand-choice{background:linear-gradient(100deg,#f0f8ef,#f9f8ef);display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:11px;border:1px solid #d9e5d2}
-.brand-choice span{font-size:11px;color:#657d68;display:grid;gap:2px;min-width:0;flex:1}
+.brand-choice>span{font-size:11px;color:#657d68;display:grid;gap:2px;min-width:0;flex:1}
 .brand-choice strong{font-weight:700;font-size:15px;color:#195e46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.provider-form .brand-choice select{width:min(46%,175px);font-size:13px;background-color:#fffdfa}
+.provider-form .brand-choice .choice-trigger{width:min(46%,175px);font-size:13px;background-color:#fffdfa}
 .format-preview{font-size:12px;color:#776851;overflow-wrap:anywhere}
 .format-preview summary{cursor:pointer}
 .format-preview code{display:block;margin:8px 0;background:#f4efe6;padding:9px;border-radius:8px;font-size:12px;user-select:text}

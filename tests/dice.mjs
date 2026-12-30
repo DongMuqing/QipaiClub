@@ -58,8 +58,7 @@ try{
     await input.fill(invalid);assert(await button('摇一摇').isDisabled());await input.blur();assert.equal(await input.inputValue(),'5')
   }
   await press('1 颗');assert(await button('减少骰子').isDisabled())
-  await page.evaluate(()=>window.onDiceProgress(1500));await page.getByRole('progressbar').waitFor();await shot('progress')
-  await page.evaluate(()=>window.onDiceProgress(0));await hidden();assert.equal(await page.getByRole('progressbar').count(),0)
+  assert.equal(await page.getByRole('progressbar').count(),0);assert.doesNotMatch(await message.innerText(),/2 秒/)
   await page.evaluate(()=>{window.onDiceShake();window.onDiceShake();document.querySelector('.roll-btn').click()})
   assert(await page.locator('.roll-btn').isDisabled());assert(await input.isDisabled())
   await page.waitForTimeout(180);await shot('spin')

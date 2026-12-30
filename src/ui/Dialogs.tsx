@@ -8,6 +8,7 @@ import { latestWin, modeName, modes, variants, type Payment, type Round, type Ro
 import { type Preferences } from '../store'
 import { namesBySeat, type Identity } from '../ai/providers'
 import { Change, Coin, Modal, Row, Segmented, Toggle } from './Controls'
+import {Picker} from './Picker'
 import { Melds } from './Board'
 import {BaseRow,CapRow} from './Stakes'
 import {stakeError} from '../game/stakes'
@@ -115,9 +116,9 @@ export function HistoryDialog({close,current,previous}:Close & {current:RoundRec
   const list = r.logs.filter(l=>l.kind!=='draw' || l.seat===0)
   return <Modal icon={History} title="牌局记录" close={close} className="history-modal">
     <div className="history-filters">
-      <select aria-label="选择牌局" value={n} onChange={e=>setN(Number(e.target.value))}>
-        {rounds.map((it,i)=><option key={i} value={i}>{i===0?'当前局':`前 ${i} 局`} · {variants[it.mode??'battle'].name} 第 {it.number} 局 {it.end?`（${it.delta[0]>0?'+':''}${it.delta[0]} 豆）`:''}</option>)}
-      </select>
+      <Picker label="选择牌局" icon={History} value={n} set={setN} options={rounds.map((it,i)=>({value:i,
+        label:`${i===0?'当前局':`前 ${i} 局`} · ${variants[it.mode??'battle'].name} 第 ${it.number} 局`,
+        detail:it.end?`${it.delta[0]>0?'+':''}${it.delta[0]} 豆`:undefined}))}/>
       <Segmented options={[[0,'出牌'],[1,'计分']]} value={tab} set={setTab}/>
     </div>
     {tab===1?<Payments items={r.ledger} names={r.names}/>:<div className="history-list">

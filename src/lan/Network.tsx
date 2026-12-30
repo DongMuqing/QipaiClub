@@ -10,6 +10,7 @@ import {Backdrop} from '../art/Landscape'
 import {done} from '../lobby/session'
 import {choosing} from '../game/engine'
 import {Change,Coin,Modal,type Panel} from '../ui/Controls'
+import {closePicker} from '../ui/Picker'
 import {HelpDialog,HistoryDialog,ScoreDialog} from '../ui/Dialogs'
 import {MahjongRoom} from '../ui/MahjongRoom'
 import {Entry,Waiting} from './Entry'
@@ -166,7 +167,7 @@ export function Network({mode,prefs,close,toggleFull,fullscreen,avatar}:Props){
   },[link])
   function toRoom(){open(null);wait(true)}
   function back(){
-    if(closing)return true
+    if(closing||closePicker())return true
     const x=document.querySelector<HTMLButtonElement>('dialog[open] .modal-top .icon-btn')
     if(x)x.click()
     else if(!link)close()

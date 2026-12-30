@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import {strict as assert} from 'node:assert'
 import {resolve,join} from 'node:path'
 import {execFile,spawn} from 'node:child_process'
@@ -49,7 +50,7 @@ try{
       const send=origin=>fetch(new URL('api/move',url),{method:'POST',headers:{'Content-Type':'application/json','X-Table-Client':'chuanma',Origin:origin},body})
       assert.equal((await send('https://example.com')).status,403)
       assert.match(await (await send(url.origin)).text(),/test-model-alt/)
-      await host.goto(url.href);await click(host,'创建房间');await host.getByLabel('真人席位').selectOption('2');await click(host,'开设房间')
+      await host.goto(url.href);await click(host,'创建房间');await pick(host.getByLabel('真人席位'),'2');await click(host,'开设房间')
       const dest=new URL(await host.locator('.lan-invite code').innerText());dest.hostname='127.0.0.1'
       await friend.goto(dest.href);await click(friend,'进入房间');await click(friend,'准备');await click(host,'开始游戏')
       await click(host,'推荐');await click(host,'确认换牌');await click(friend,'推荐');await click(friend,'确认换牌')

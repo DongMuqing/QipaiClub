@@ -5,6 +5,7 @@ import {Portrait} from '../art/Portraits'
 import {variants,type Rules} from '../game/types'
 import {ModeTable,RuleSettings} from '../ui/Dialogs'
 import {Change,Coin,Modal,Row,Segmented} from '../ui/Controls'
+import {Picker} from '../ui/Picker'
 import {BaseRow,CapRow,NumberBox,RoundRow} from '../ui/Stakes'
 import {defaultRounds,stakeError} from '../game/stakes'
 import {breakMs,checkSetup,type RoomGame,type Setup,type View,type Command} from './core'
@@ -59,7 +60,10 @@ export function Entry({initial,prefs,nickname,avatar,close,busy,error,create,joi
           {option.game==='mahjong'&&<ModeTable rules={option.rules} change={rules=>patch({rules})}/>}
           <div className="settings-box room-options">
             {option.game==='dice'?<>
-              <Row label="房间人数上限" sub="含房主，满 2 人可开始"><select aria-label="房间人数上限" value={option.count} onChange={e=>{const count=Number(e.target.value);patch({count,humans:count})}}>{Array.from({length:maxDicePlayers-1},(_,i)=><option key={i} value={i+2}>{i+2} 人</option>)}</select></Row>
+              <Row label="房间人数上限" sub="含房主，满 2 人可开始">
+                <Picker label="房间人数上限" icon={UsersRound} hint="含房主，满 2 人可开始" columns={2} value={option.count}
+                  set={count=>patch({count,humans:count})} options={Array.from({length:maxDicePlayers-1},(_,i)=>({value:i+2,label:`${i+2} 人`}))}/>
+              </Row>
               <Row label="每人骰子" sub={`1～${maxDice} 颗`}><div className="stake-edit">
                 <Segmented options={[[3,'3 颗'],[5,'5 颗'],[10,'10 颗'],[maxDice,`${maxDice} 颗`]]} value={option.diceCount!} set={diceCount=>patch({diceCount})}/>
                 <NumberBox name="每人骰子" value={option.diceCount!} set={diceCount=>patch({diceCount})} max={maxDice} unit="颗"/>
@@ -67,7 +71,14 @@ export function Entry({initial,prefs,nickname,avatar,close,busy,error,create,joi
               <RoundRow value={option.rounds} set={rounds=>patch({rounds})}/>
             </>:<>
             {option.game!=='mahjong'&&poker?<poker.Players kind={option.game} count={option.count} choose={count=>patch({count,humans:option.humans===option.count?count:Math.min(count,option.humans)})}/>:null}
-            <Row label="真人席位" sub={`共 ${option.count} 人 · ${option.count-option.humans} 位本地 AI`}><select aria-label="真人席位" value={option.humans} onChange={e=>patch({humans:Number(e.target.value)})}>{Array.from({length:option.count-1},(_,i)=><option key={i} value={i+2}>{i+2} 人（含房主）</option>)}</select></Row>
+            <Row label="真人席位" sub={`共 ${option.count} 人 · ${option.count-option.humans} 位本地 AI`}>
+              <Picker label="真人席位" icon={UsersRound} hint={`${option.count} 人桌 · 真人席位包含房主`} value={option.humans}
+                display={`${option.humans} 人（含房主）`} set={humans=>patch({humans})} options={Array.from({length:option.count-1},(_,i)=>{
+                  const n=i+2
+                  return {value:n,label:`${n} 人`,detail:n===option.count?'全员真人':`${option.count-n} 位本地 AI`,
+                    art:<span className="seat-key" aria-hidden="true">{Array.from({length:option.count},(_,j)=><i key={j} className={j<n?'human':''}/>)}</span>}
+                })}/>
+            </Row>
             <Row label="初始金币" sub="每人起始豆子，房间独立记分"><div className="init-money"><Coin/><input aria-label="初始金币" type="number" inputMode="numeric" min={100} max={999999} step={1} value={option.initial||''} placeholder="100～999999" onChange={e=>patch({initial:Number(e.target.value)})}/></div></Row>
             <RoundRow value={option.rounds} set={rounds=>patch({rounds})}/>
             {option.game==='mahjong'?<>
@@ -114,7 +125,8 @@ function Invite({link}:{link:RoomLink}){
   return <div className="lan-invite"><img src={qr} alt="加入房间二维码"/><div><b>同一 Wi-Fi 扫码加入</b>
     <p>也可用浏览器打开邀请链接</p><code>{url}</code>
     <div className="copy-row"><button type="button" className="text-btn" onClick={copy}><Copy size={14}/>{copied}</button>
-      {link.addresses.length>1&&<select aria-label="选择网络地址" value={address} onChange={e=>set(e.target.value)}>{link.addresses.map(a=><option key={a} value={a}>{a.split(':')[0]}</option>)}</select>}</div>
+      {link.addresses.length>1&&<Picker label="选择网络地址" icon={Wifi} value={address} display={address.split(':')[0]} set={set}
+        hint="选择与朋友在同一局域网的地址" options={link.addresses.map(a=>({value:a,label:a,detail:a.startsWith('127.')?'仅本机':''}))}/>}</div>
     {address.startsWith('127.')&&<small className="lan-error">本机地址仅可本机测试，请选局域网地址。</small>}
   </div></div>
 }

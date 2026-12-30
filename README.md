@@ -19,14 +19,14 @@
 
 三个平台都包含四川麻将、炸金花、德州扑克和局域网骰盅。Android 应用还提供离线骰盅、摇动感应和振动反馈。单机无需注册，也无需配置 API 密钥。
 
-| v3.3.0 下载 | 如何运行 | 可直接开房 |
+| v3.4.0 下载 | 如何运行 | 可直接开房 |
 | --- | --- | :---: |
-| [Windows x64 · EXE](https://github.com/DongMuqing/QipaiClub/releases/download/v3.3.0/QipaiClub-v3.3.0-windows-x64.exe) | 在 Windows 10 / 11 上双击运行，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和 .NET Framework 4.8 | 可以 |
-| [Android · APK](https://github.com/DongMuqing/QipaiClub/releases/download/v3.3.0/QipaiClub-v3.3.0-android.apk) | Android 8.0 及以上，安装后打开。建议保持系统 WebView 更新 | 可以 |
-| [浏览器 · 单文件 HTML](https://github.com/DongMuqing/QipaiClub/releases/download/v3.3.0/QipaiClub-v3.3.0-web.html) | 下载后用现代浏览器打开，可离线单机或加入已有房间 | 需本地服务 |
-| [完整包 · ZIP](https://github.com/DongMuqing/QipaiClub/releases/download/v3.3.0/QipaiClub-v3.3.0-bundle.zip) | 含以上三个文件、本地网页服务和第三方许可。解压后运行 `node server.mjs --portable`，Windows 也可双击 `启动本地网页版.cmd` | 可以 |
+| [Windows x64 · EXE](https://github.com/DongMuqing/QipaiClub/releases/download/v3.4.0/QipaiClub-v3.4.0-windows-x64.exe) | 在 Windows 10 / 11 上双击运行，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和 .NET Framework 4.8 | 可以 |
+| [Android · APK](https://github.com/DongMuqing/QipaiClub/releases/download/v3.4.0/QipaiClub-v3.4.0-android.apk) | Android 8.0 及以上，安装后打开。建议保持系统 WebView 更新 | 可以 |
+| [浏览器 · 单文件 HTML](https://github.com/DongMuqing/QipaiClub/releases/download/v3.4.0/QipaiClub-v3.4.0-web.html) | 下载后用现代浏览器打开，可离线单机或加入已有房间 | 需本地服务 |
+| [完整包 · ZIP](https://github.com/DongMuqing/QipaiClub/releases/download/v3.4.0/QipaiClub-v3.4.0-bundle.zip) | 含以上三个文件、本地网页服务和第三方许可。解压后运行 `node server.mjs --portable`，Windows 也可双击 `启动本地网页版.cmd` | 可以 |
 
-网页服务需要 [Node.js](https://nodejs.org/)，推荐 22 或 24。默认访问 <http://127.0.0.1:5173/>，使用期间请保留服务窗口。Windows 程序未签署发布者证书，首次打开可能出现系统提示。可从 [版本页](https://github.com/DongMuqing/QipaiClub/releases/tag/v3.3.0) 下载 [SHA-256 校验清单](https://github.com/DongMuqing/QipaiClub/releases/download/v3.3.0/SHA256SUMS.txt) 核对文件。
+网页服务需要 [Node.js](https://nodejs.org/)，推荐 22 或 24。默认访问 <http://127.0.0.1:5173/>，使用期间请保留服务窗口。Windows 程序未签署发布者证书，首次打开可能出现系统提示。可从 [版本页](https://github.com/DongMuqing/QipaiClub/releases/tag/v3.4.0) 下载 [SHA-256 校验清单](https://github.com/DongMuqing/QipaiClub/releases/download/v3.4.0/SHA256SUMS.txt) 核对文件。
 
 ## 运行界面
 
@@ -34,7 +34,11 @@
 
 | AI 供应商 · 按分类选择 | 同站多模型 · 不同厂商同桌 |
 | :---: | :---: |
-| [![按厂商、中转、本地服务和决策模型选择服务](docs/screenshots/providers.webp)](docs/screenshots/providers.webp) | [![麻将桌上的三个对手分别显示 xAI、DeepSeek 和 Claude 头像](docs/screenshots/ai-table.webp)](docs/screenshots/ai-table.webp) |
+| [![按厂商、本地服务和决策模型选择服务](docs/screenshots/providers.webp)](docs/screenshots/providers.webp) | [![麻将桌上的三个对手分别显示 xAI、DeepSeek 和 Claude 头像](docs/screenshots/ai-table.webp)](docs/screenshots/ai-table.webp) |
+
+| 真人席位 · 显示 AI 人数 | 摇骰子 · 设置人数上限 | 模型厂商 · 支持搜索 |
+| :---: | :---: | :---: |
+| [![选择真人席位时查看真人与 AI 的配比](docs/screenshots/picker-seats.webp)](docs/screenshots/picker-seats.webp) | [![选择骰盅房人数上限](docs/screenshots/picker-count.webp)](docs/screenshots/picker-count.webp) | [![通过搜索或图标选择模型厂商](docs/screenshots/picker-brand.webp)](docs/screenshots/picker-brand.webp) |
 
 | Android 大厅 | 公开摇骰 · 自动统计 | 盖盅摇骰 · 开盅查看 |
 | :---: | :---: | :---: |
@@ -86,21 +90,21 @@
 
 **一台手机玩**　打开 Android 大厅的「聚会骰盅」，选 **1～99 颗**，可公开摇骰或盖盅摇骰。骰盘放不下时只显示颗数、总点数和 1～6 点各有几颗。
 
-两种模式都可以点击立即摇骰。使用 Android 摇动感应时，需**连续摇动满 2 秒**，停下来再摇才会触发下一次。骰盅不消耗豆子。[查看玩法与设备支持](docs/guide.md#聚会骰盅)
+两种模式都可以点击立即摇骰。在 Android 应用中**短促地来回摇一下**就会掷骰，持续摇动只触发一次。骰盅不消耗豆子。[查看玩法与设备支持](docs/guide.md#聚会骰盅)
 
 ### 和朋友联机
 
 1. 连接同一可信局域网。房主点「创建房间」，选择玩法、人数和连续局数。麻将与扑克还能设置真人席位和初始豆子。三人想打六人德州时，选 6 人桌和 3 个真人席位，其余由本地 AI 补齐。
-2. 朋友用 Android 端「加入房间 → 扫码入房」，也可识别截图或打开邀请链接。至少两位真人入座，客席准备后由房主开局。
+2. 朋友用 Android 端「加入房间 → 扫码入房」，也可识别截图或打开邀请链接。至少两位真人入座，客席准备后由房主开局。真人席位列表中，绿色圆点表示真人，米色圆点表示本地 AI。
 3. 每场可设 **1～999 局**，默认 4 局。整场只准备一次。麻将与扑克局间保留 12 秒查看结算。房主可以暂停、继续或立即发牌。打完约定局数后查看本场排名。
 
 房主设备负责发牌和判定，需保持前台和网络连接。房间通过局域网明文 HTTP 通信，请勿将房间端口开放到公网。[查看掉线恢复与连接排查](docs/guide.md#局域网连接)
 
 ### 和 AI 对战
 
-1. 在「AI 供应商」中选服务，或点「自定义供应商」粘贴中转地址。目录参考 [Magpie](https://github.com/yetone/magpie)，包括 **34 个厂商及套餐、26 个中转服务、9 个本地服务、5 个决策模型**。可按地区、套餐和协议切换请求格式。
+1. 在「AI 供应商」中选服务，或点「自定义供应商」填写自己的 API 地址。目录参考 [Magpie](https://github.com/yetone/magpie)，包括 **34 个厂商及套餐、9 个本地服务、5 个决策模型**。可按地区、套餐和协议切换请求格式。
 2. 填写 Token，点「获取模型」或手填模型 ID。确认对战头像，分配座位，点「测试连接」和「保存」。使用 xAI / Grok 时请选账号实际可用的文本模型。
-3. 想用同一个中转站安排多种对手，在已保存的配置旁点「同站模型」。游戏从模型 ID 和列表中的厂商字段识别 **28 家模型厂商**。中转站使用别名时，可以手动指定头像。每个配置可以独立分座。
+3. 想用同一个服务安排多种对手，在已保存的配置旁点「同站模型」。游戏从模型 ID 和列表中的厂商字段识别 **28 家模型厂商**。服务使用别名时，可以手动指定头像。每个配置可以独立分座。
 
 [查看协议、认证头、纯数字模式和常见报错](docs/guide.md#配置外部模型)。不同账户可用的模型和接口可能不同，协议测试使用本机模拟服务。
 
@@ -129,7 +133,7 @@ flowchart TD
 | [扑克](src/poker/engine.ts) · [牌型](src/poker/cards.ts) | 炸金花比较三张牌型，德州从可用牌中选最佳五张。结算按投入分层，分别计算每个底池的参与资格和分配额。 |
 | [麻将 AI](src/game/bot.ts) · [扑克 AI](src/poker/bot.ts) · [模型适配](src/ai/client.ts) | 本地麻将 AI 缓存各花色的拆牌结果，评估向听数和有效进张。外部模型从合法动作中选编号，超时或返回无效值时由本地 AI 接手。 |
 | [服务目录](src/ai/catalog.ts) · [协议适配](src/ai/wire.ts) | 根据厂商、地区和协议组合地址、认证头和请求体，兼容 Chat Completions、Responses、Messages、Gemini、System One 和 Perplexity Decisions。厂商头像随应用打包。 |
-| [聚会骰盅](src/dice) · [安卓传感器](android/DiceMotion.java) | 加速度传感器识别连续两秒的摇动，Canvas 绘制旋转和弹跳。房主为入座玩家分别生成点数，开盅前按座位发送个人结果，开盅后同步六种点数的数量与总点数。 |
+| [聚会骰盅](src/dice) · [安卓传感器](android/DiceMotion.java) | 加速度传感器识别来回摇动的两次加速，Canvas 绘制旋转和弹跳。房主为入座玩家分别生成点数，开盅前按座位发送个人结果，开盅后同步六种点数的数量与总点数。 |
 | [房间](src/lan/core.ts) · [通信](src/lan/transport.ts) | 房主校验操作，按座位旋转视角并隐藏暗牌和牌堆。房间更新序号与行动轮次分开记录，发送表情不改变出牌权。 |
 | [存档](src/store.ts) · [外观](src/art/Images.tsx) | 使用本地存储保存设置和进度，用 IndexedDB 管理自选图片。联机只同步头像编号。 |
 | [Windows](desktop) · [Android](android) | Windows 使用 WinForms 和 WebView2，Android 使用 Java 和系统 WebView。可选的密钥存储分别采用 DPAPI 和 Android Keystore 配合 AES-GCM。 |

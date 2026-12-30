@@ -1,3 +1,4 @@
+import {pick} from '../tests/pick.mjs'
 import {chromium} from 'playwright-core'
 import {mkdir,copyFile} from 'node:fs/promises'
 import {once} from 'node:events'
@@ -35,7 +36,7 @@ try{
   await mahjong.locator('.missing-button').first().waitFor();await shot(mahjong,'06-定缺');await mahjong.close()
   const rooms=await open(`http://127.0.0.1:${app.address().port}/`)
   await click(rooms,'创建房间');await click(rooms,'德州扑克');await click(rooms,'9 人桌')
-  await rooms.getByLabel('真人席位').selectOption('6');await rooms.getByLabel('初始金币').fill('20000')
+  await pick(rooms.getByLabel('真人席位'),'6');await rooms.getByLabel('初始金币').fill('20000')
   await rooms.getByLabel('小盲',{exact:true}).fill('7');await rooms.getByLabel('大盲',{exact:true}).fill('19');await rooms.getByLabel('连续局数').fill('12')
   await rooms.locator('.lan-title h2').click();await shot(rooms,'07-创建局域网房间');await rooms.close()
   const trio=await open(full,9893)
@@ -61,7 +62,8 @@ for(const [source,name] of [
   ['android/results/reaction-full','20-横屏亮表情'],['series/texas-custom','21-自定义盲注'],
   ['providers/catalog','22-模型厂商'],['providers/contest','23-不同厂商同桌'],['android/results/dice-hall','24-Android大厅'],
   ['android/results/dice-shake','25-公开摇骰'],['android/results/dice-covered','26-盖盅摇骰'],['android/results/dice-wide','27-横屏骰盅'],
-  ['android/results/dice-99','28-九十九颗骰子'],['lan-dice/create','29-创建骰盅房间'],['lan-dice/ready','30-各自摇骰'],['lan-dice/phone-total','31-全桌汇总']
+  ['android/results/dice-99','28-九十九颗骰子'],['lan-dice/create','29-创建骰盅房间'],['lan-dice/ready','30-各自摇骰'],['lan-dice/phone-total','31-全桌汇总'],
+  ['android/results/picker-seats','32-真人席位'],['android/results/picker-count','33-骰盅人数'],['android/results/picker-brand','34-模型厂商选择']
 ]){
   try{await copyFile('.cache/'+source+'.png',join(folder,name+'.png'));console.log('✓ '+name)}catch(e){if(e.code!=='ENOENT')throw e}
 }

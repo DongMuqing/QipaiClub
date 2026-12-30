@@ -6,7 +6,7 @@ import type {Provider} from './providers'
 export const protocols={openai:'OpenAI 兼容',responses:'OpenAI Responses',anthropic:'Anthropic Messages',gemini:'Gemini API',decision:'System One 决策',decisions:'Perplexity Decisions'}
 export type Protocol=keyof typeof protocols
 export type AuthMode='auto'|'bearer'|'x-api-key'|'api-key'|'x-goog-api-key'|'both'
-type Family='vendor'|'relay'|'local'|'decision'|'custom'
+type Family='vendor'|'local'|'decision'|'custom'
 type Routes=Partial<Record<Protocol,string>>
 type Regions=Record<string,Routes>
 type Options={group?:Family;aliases?:string;regions?:Regions;hint?:string;manual?:boolean;auth?:AuthMode;protocol?:Protocol}
@@ -19,7 +19,6 @@ function preset(name:string,icon:keyof typeof icons,routes:Routes,model='',optio
   const protocol=options.protocol??Object.keys(first)[0] as Protocol
   return {group:'vendor',aliases:'',...options,name,icon:icons[icon],model,regions,protocol,url:first[protocol]??''}
 }
-const relay=(name:string,icon:keyof typeof icons,routes:Routes,options:Options={})=>preset(name,icon,routes,'',{group:'relay',...options})
 const local=(name:string,icon:keyof typeof icons,routes:Routes)=>preset(name,icon,routes,'',{group:'local',hint:'连接当前设备上的服务。仅限本机回环地址可留空 Token。'})
 const decision=(name:string,icon:keyof typeof icons,base:string,model:string,regions?:Regions)=>preset(name,icon,{decision:base},model,{group:'decision',manual:true,regions,hint:'决策接口直接从本局合法动作中选择编号，请使用支持选择题的决策模型。'})
 const kimi=(host:string)=>chat(`https://${host}/v1`,`https://${host}/anthropic`)
@@ -50,7 +49,7 @@ export const presets={
   gemini:preset('Google Gemini','gemini',{gemini:'https://generativelanguage.googleapis.com/v1beta',openai:'https://generativelanguage.googleapis.com/v1beta/openai'},'gemini-2.5-flash',{aliases:'谷歌'}),
   vertex:preset('Vertex AI','vertex',{},'gemini-2.5-flash',{aliases:'Google Cloud 谷歌云',regions:{'Express · API Key':{gemini:vertexBase+'/publishers/google'},'项目 · OAuth Token':{gemini:vertexProject+'/publishers/google',openai:vertexProject+'/endpoints/openapi',anthropic:vertexProject+'/publishers/anthropic'}},manual:true,hint:'Express 使用 API Key。项目模式请将地址中的项目 ID 和地区改成实际值，填写短期 OAuth 访问令牌。'}),
   deepseek:preset('DeepSeek','deepseek',open('https://api.deepseek.com/v1','https://api.deepseek.com/anthropic'),'deepseek-chat',{aliases:'深度求索'}),
-  xai:preset('xAI','xai',open('https://api.x.ai/v1','https://api.x.ai'),'',{aliases:'Grok',hint:'填入 xAI 的 API Key 后点「获取模型」，选择账号可用的 Grok 文本模型。中转密钥请用「自定义供应商」。'}),
+  xai:preset('xAI','xai',open('https://api.x.ai/v1','https://api.x.ai'),'',{aliases:'Grok',hint:'填入 xAI 的 API Key 后点「获取模型」，选择账号可用的 Grok 文本模型。其他服务的密钥请用「自定义供应商」。'}),
   meta:preset('Meta','meta',open('https://api.meta.ai/v1'),'',{aliases:'Llama Muse'}),
   kimi:preset('Kimi','kimi',{},'moonshot-v1-8k',{aliases:'Moonshot 月之暗面',regions:{'中国大陆':kimi('api.moonshot.cn'),'国际':kimi('api.moonshot.ai')}}),
   kimiCode:preset('Kimi Code','kimi',{},'kimi-for-coding',{aliases:'Moonshot 编程',regions:{'中国大陆':code('api.kimi.com'),'国际':code('api.kimi.ai')}}),
@@ -79,32 +78,6 @@ export const presets={
   ollamaCloud:preset('Ollama Cloud','ollama',chat('https://ollama.com/v1','https://ollama.com')),
   nous:preset('Nous Portal','nous',chat('https://inference-api.nousresearch.com/v1')),
   perplexity:preset('Perplexity','perplexity',{},'',{aliases:'Sonar',regions:{'Orchestrator':chat('https://api.perplexity.ai/orchestrator/v1','https://api.perplexity.ai/orchestrator'),'Sonar':chat('https://api.perplexity.ai')}}),
-  openrouter:relay('OpenRouter','openrouter',chat('https://openrouter.ai/api/v1','https://openrouter.ai/api')),
-  silicon:relay('SiliconFlow','silicon',{}, {aliases:'硅基流动',regions:{'中国大陆':chat('https://api.siliconflow.cn/v1'),'国际':chat('https://api.siliconflow.com/v1')}}),
-  vercel:relay('Vercel AI Gateway','vercel',open('https://ai-gateway.vercel.sh/v1','https://ai-gateway.vercel.sh')),
-  gmi:relay('GMI Cloud','gmi',chat('https://api.gmi-serving.com/v1')),
-  nebius:relay('Nebius','nebius',chat('https://api.tokenfactory.nebius.com/v1')),
-  synthetic:relay('Synthetic','synthetic',chat('https://api.synthetic.new/openai/v1','https://api.synthetic.new/anthropic')),
-  aiand:relay('ai&','aiand',chat('https://api.aiand.com/v1','https://api.aiand.com')),
-  go:relay('OpenCode Go','opencode',open('https://opencode.ai/inference/go/openai/v1','https://opencode.ai/inference/go/anthropic')),
-  zen:relay('OpenCode Zen','opencode',open('https://opencode.ai/zen/v1','https://opencode.ai/zen')),
-  cline:relay('ClinePass','cline',chat('https://api.cline.bot/api/v1')),
-  kilo:relay('Kilo Gateway','kilo',chat('https://api.kilo.ai/api/openrouter')),
-  command:relay('Command Code','command',open('https://api.commandcode.ai/provider/v1','https://api.commandcode.ai/provider')),
-  together:relay('Together AI','together',chat('https://api.together.xyz/v1')),
-  fireworks:relay('Fireworks','fireworks',chat('https://api.fireworks.ai/inference/v1')),
-  nexus:relay('Fireworks Nexus','fireworks',open('https://api.fireworks.ai/inference/v1','https://api.fireworks.ai/inference')),
-  nvidia:relay('NVIDIA NIM','nvidia',chat('https://integrate.api.nvidia.com/v1')),
-  modelscope:relay('ModelScope','modelscope',{}, {aliases:'魔搭',regions:{'中国大陆':open('https://api-inference.modelscope.cn/v1'),'国际':open('https://api-inference.modelscope.ai/v1')}}),
-  aihubmix:relay('AiHubMix','aihubmix',chat('https://aihubmix.com/v1','https://aihubmix.com')),
-  pipellm:relay('PipeLLM','pipellm',{...chat('https://api.pipellm.ai/openai/v1','https://api.pipellm.ai'),responses:'https://api.pipellm.ai/v1'}),
-  ai302:relay('302.AI','ai302',chat('https://api.302.ai/v1','https://api.302.ai')),
-  cherry:relay('CherryIN','cherry',open('https://open.cherryin.ai/v1','https://open.cherryin.ai')),
-  yylx:relay('鱼鱼连线','yylx',chat('https://app.yylx.io/v1','https://app.yylx.io')),
-  aigocode:relay('AIGoCode','aigocode',open('https://api.aigocode.dev/v1','https://api.aigocode.dev')),
-  packy:relay('PackyAPI','packy',open('https://cf.api.fan/v1','https://cf.api.fan')),
-  vercelJev:preset('Vercel Jev','vercel',{decision:'https://ai-gateway.vercel.sh/typesafe/v1'},'typesafe-ai/jev',{group:'relay',manual:true}),
-  cloudflare:relay('Cloudflare Workers AI','cloudflare',chat('https://api.cloudflare.com/client/v4/accounts/{账号 ID}/ai/v1'),{hint:'请替换地址中的账号 ID，再填写有 Workers AI 权限的令牌。'}),
   magpie:preset('Magpie','magpie',{...open(magpieBase+'/v1',magpieBase),gemini:magpieBase+'/v1beta',decision:magpieBase+'/v1'},'',{group:'local',hint:'默认连接本机的 Magpie 网关，端口为 3425。使用网关分配的模型名或路由组。手机上的 127.0.0.1 指手机本身。'}),
   ollama:local('Ollama','ollama',chat('http://127.0.0.1:11434/v1','http://127.0.0.1:11434')),
   lmstudio:local('LM Studio','lmstudio',chat('http://127.0.0.1:1234/v1')),

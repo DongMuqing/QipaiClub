@@ -3,7 +3,7 @@ import {call,wait} from './avd.mjs'
 
 const accel=async value=>{const reply=await call('emu','sensor','set','acceleration',value);assert.match(reply,/OK/)}
 export const rest=()=>accel('0:9.78:0.81')
-export async function shake(duration=2700){
+export async function shake(duration=650){
   const start=performance.now()
   let i=0
   try{

@@ -84,8 +84,4 @@
 .dice-summary{display:flex;align-items:center;justify-content:center;width:min(95%,390px);text-align:center;color:#ffedb8;font-size:clamp(11px,7cqh,15px);letter-spacing:1px}
 .dice-summary>div{flex:1}.dice-summary i{width:1px;height:min(64cqh,100px);background:linear-gradient(transparent,#e9c773,transparent)}
 .dice-summary b{display:block;font:bold min(42cqh,18cqw,74px)/1.1 Georgia,serif;letter-spacing:0;color:#fff6ce;text-shadow:0 3px #665224,0 5px 9px #003425;margin-bottom:4px}
-.tray-progress{display:flex;gap:12px;justify-content:center;align-items:center;height:26px;font-size:13px;font-weight:bold;font-variant-numeric:tabular-nums}
-.tray-progress progress{appearance:none;border:0;background:#083f30;height:8px;width:50%;border-radius:8px;overflow:hidden;accent-color:#ffd982}
-.tray-progress progress::-webkit-progress-bar{background:#083f30}.tray-progress progress::-webkit-progress-value{border-radius:8px;background:linear-gradient(90deg,#efb74d,#fff0a4);transition:width .1s linear}
-@media(max-height:680px){.tray-progress{height:20px}}
 @media(orientation:landscape) and (max-width:650px){.dice-presets button{font-size:10px}}

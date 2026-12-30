@@ -8,13 +8,13 @@ import {Cup,DiceStats,Pip,Tray} from './Tray'
 export function DiceEntry({open}:{open:()=>void}){
   return <button className="dice-entry" aria-label="聚会骰盅" onClick={open}>
     <span className="entry-art"><Cup/><Pip value={4}/><Pip value={1}/></span>
-    <span><b>聚会骰盅</b><small>持续摇动 2 秒 · 自动数点</small></span>
+    <span><b>聚会骰盅</b><small>摇动手机 · 自动数点</small></span>
     <span className="entry-next"><ArrowRight size={20}/></span>
   </button>
 }
 export function DiceRoom({close,sound}:{close:()=>void;sound:boolean}){
   const dialog=useRef<HTMLDialogElement>(null)
-  const {settings,change,devices,feedback,motion,progress,motionButton,vibrationButton}=useDiceMotion(()=>{
+  const {settings,change,devices,feedback,motion,motionButton,vibrationButton}=useDiceMotion(()=>{
     if(performance.now()>cooldown.current)roll()
   },()=>reveal(false),true)
   const {count,hidden}=settings
@@ -47,7 +47,7 @@ export function DiceRoom({close,sound}:{close:()=>void;sound:boolean}){
     },shortMotion?240:870)
   }
   function flip(){if(values.length&&hidden&&!rolling){reveal(!shown);feedback('reveal')}}
-  const message=rolling?'摇骰中…':!values.length?(motion?'持续摇动 2 秒，或点击摇骰':'点下方按钮开始摇骰'):!visible?'点骰盅开盅查看':`${values.length} 颗 · 共 ${total} 点`
+  const message=rolling?'摇骰中…':!values.length?(motion?'摇动手机，或点下方按钮':'点下方按钮开始摇骰'):!visible?'点骰盅开盅查看':`${values.length} 颗 · 共 ${total} 点`
   return <dialog aria-label="聚会骰盅" ref={dialog} className="dice-room" onCancel={e=>{e.preventDefault();close()}}>
     <div className="dice-shell">
       <div className="dice-header"><button aria-label="关闭" className="dice-icon" onClick={close}><X/></button>
@@ -71,7 +71,7 @@ export function DiceRoom({close,sound}:{close:()=>void;sound:boolean}){
           <div className="dice-presets">{[1,3,5,6,10,20,maxDice].map(n=><button key={n} aria-pressed={n===Number(input)} disabled={rolling} onClick={()=>{if(n!==count)reset({count:n})}}>{n} 颗</button>)}</div>
         </div>
         <Tray heading={round?`第 ${round} 次`:'准备就绪'} message={canRoll?message:`请填写 1～${maxDice} 的整数`}
-          values={displayCup?undefined:values} rolling={rolling} shortMotion={shortMotion} progress={progress}
+          values={displayCup?undefined:values} rolling={rolling} shortMotion={shortMotion}
           cupLabel={values.length?'点击骰盅开盅':'摇骰子'} onCup={values.length?flip:roll} disabled={!canRoll} demo={!values.length&&!hidden}/>
         <DiceStats counts={visible?counts:undefined}/>
         <div className="dice-controls">
@@ -80,7 +80,7 @@ export function DiceRoom({close,sound}:{close:()=>void;sound:boolean}){
             <button className="roll-btn" disabled={rolling||!canRoll} onClick={roll}><Dices/>{rolling?'摇骰中…':values.length?'再摇一次':'摇一摇'}</button>
           </div>
           <div className="dice-end">{motionButton(rolling)}
-            <span>{motion?'连续摇动 2 秒':!devices.vibrator?'设备不支持振动':hidden?'开盅后显示点数':'摇完自动亮点'}</span></div>
+            <span>{!devices.vibrator?'设备不支持振动':hidden?'开盅后显示点数':'摇完自动亮点'}</span></div>
         </div>
       </div>
     </div>

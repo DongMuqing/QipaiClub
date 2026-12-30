@@ -1,3 +1,4 @@
+import {pick} from './pick.mjs'
 import {call,shell,wait,tap,back,capture,click,button,label,reset} from './avd.mjs'
 import {chromium} from 'playwright-core'
 import {strict as assert} from 'node:assert'
@@ -35,8 +36,8 @@ try{
   await host.goto(url);await press('创建房间');await press('开设房间')
   const invite=new URL(await host.locator('.lan-invite code').innerText());assert.equal(invite.port,'18337');assert.equal(invite.hash,'#421908')
   await call('reverse',port,port);mapped=true
-  const element=host.locator('.lan-invite select')
-  if(await element.count())await element.selectOption('127.0.0.1:18337')
+  const element=host.locator('.lan-invite .choice-trigger')
+  if(await element.count())await pick(element,'127.0.0.1:18337')
   const shot='.cache/android/results/qr-host.png'
   await host.screenshot({path:shot})
   const friend=host.locator('.member').nth(1)

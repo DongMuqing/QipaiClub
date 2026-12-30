@@ -79,7 +79,7 @@ export function answerText(raw:string,serviceError:(status:number,text:string)=>
       continue
     }
     const first=d?.choices?.[0],msg=first?.message??first?.delta??d?.message
-    if(first?.finish_reason==='length'||d?.status==='incomplete'||d?.type==='response.incomplete')throw new ReplyError('模型回复被截断，请检查中转站的输出长度限制')
+    if(first?.finish_reason==='length'||d?.status==='incomplete'||d?.type==='response.incomplete')throw new ReplyError('模型回复被截断，请检查服务的输出长度限制')
     if(first?.finish_reason==='content_filter'||msg?.refusal)throw new ReplyError('模型拒绝了本次请求，请核对模型或切换供应商')
     if(msg?.reasoning_content||msg?.reasoning||Array.isArray(d?.output)&&d.output.some((x:{type?:string})=>x?.type==='reasoning'))reasoning=true
     if(d?.type==='response.output_text.delta')answer+=content(d.delta)

@@ -29,49 +29,26 @@ import ollama from '@lobehub/icons-static-svg/icons/ollama.svg'
 import nous from '@lobehub/icons-static-svg/icons/nousresearch.svg'
 import perplexity from '@lobehub/icons-static-svg/icons/perplexity-color.svg'
 import typesafe from '@lobehub/icons-static-svg/icons/typesafeai.svg'
-import silicon from '@lobehub/icons-static-svg/icons/siliconcloud-color.svg'
-import openrouter from '@lobehub/icons-static-svg/icons/openrouter-color.svg'
-import vercel from '@lobehub/icons-static-svg/icons/vercel.svg'
-import together from '@lobehub/icons-static-svg/icons/together-color.svg'
-import fireworks from '@lobehub/icons-static-svg/icons/fireworks-color.svg'
 import lmstudio from '@lobehub/icons-static-svg/icons/lmstudio.svg'
 import nvidia from '@lobehub/icons-static-svg/icons/nvidia-color.svg'
-import modelscope from '@lobehub/icons-static-svg/icons/modelscope-color.svg'
-import aihubmix from '@lobehub/icons-static-svg/icons/aihubmix-color.svg'
-import nebius from '@lobehub/icons-static-svg/icons/nebius.svg'
-import opencode from '@lobehub/icons-static-svg/icons/opencode.svg'
 import cohere from '@lobehub/icons-static-svg/icons/cohere-color.svg'
 import hunyuan from '@lobehub/icons-static-svg/icons/hunyuan-color.svg'
 import yi from '@lobehub/icons-static-svg/icons/yi-color.svg'
 import microsoft from '@lobehub/icons-static-svg/icons/microsoft-color.svg'
 import baichuan from '@lobehub/icons-static-svg/icons/baichuan-color.svg'
 import magpie from '@lobehub/icons-static-svg/icons/magpie.svg'
-import gmi from '@lobehub/icons-static-svg/icons/gmicloud.svg'
-import kilo from '@lobehub/icons-static-svg/icons/kilocode.svg'
-import cline from '@lobehub/icons-static-svg/icons/cline.svg'
-import command from '@lobehub/icons-static-svg/icons/commandcode.svg'
 import omlx from '@lobehub/icons-static-svg/icons/omlx.svg'
-import cloudflare from '@lobehub/icons-static-svg/icons/cloudflare-color.svg'
 import custom from '../art/brand.svg'
 // Additional service icons from yetone/magpie, see src/art/magpie-LICENSE.txt.
 import teleai from './logos/teleai.svg'
-import cherry from './logos/cherryin-color.svg'
-import synthetic from './logos/synthetic.svg'
-import aiand from './logos/aiand.svg'
-import pipellm from './logos/pipellm-color.svg'
-import ai302 from './logos/ai302-color.svg'
-import yylx from './logos/yylx.svg'
-import packy from './logos/packyapi.svg'
 import llama from './logos/llamacpp.svg'
 import strata from './logos/strata.svg'
 import magnitude from './logos/magnitude.svg'
-import aigocode from './logos/aigocode.png'
 import gpustack from './logos/gpustack.png'
 import mlx from './logos/mlx-serve.png'
 export const icons={
-  anthropic,openai,gemini,vertex,deepseek,xai,meta,kimi,zhipu,zai,minimax,stepfun,xiaomi,longcat,baidu,tencent,huawei,
-  doubao,ark,qwen,bailian,alibaba,mistral,voyage,groq,bedrock,azure,ollama,nous,perplexity,typesafe,silicon,openrouter,
-  vercel,together,fireworks,lmstudio,nvidia,modelscope,aihubmix,nebius,opencode,cohere,hunyuan,yi,microsoft,baichuan,
-  magpie,gmi,kilo,cline,command,cherry,cloudflare,teleai,custom,omlx,synthetic,aiand,pipellm,ai302,yylx,packy,llama,
-  strata,magnitude,aigocode,gpustack,mlx,
+  anthropic,openai,gemini,vertex,deepseek,xai,meta,kimi,zhipu,zai,minimax,stepfun,xiaomi,
+  longcat,baidu,tencent,huawei,doubao,ark,qwen,bailian,alibaba,mistral,voyage,groq,bedrock,
+  azure,ollama,nous,perplexity,typesafe,lmstudio,nvidia,cohere,hunyuan,yi,microsoft,baichuan,magpie,
+  teleai,custom,omlx,llama,strata,magnitude,gpustack,mlx,
 }

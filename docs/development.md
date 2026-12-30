@@ -35,14 +35,14 @@ npm run dev
 
 [catalog.ts](../src/ai/catalog.ts) 保存厂商、地区和套餐对应的协议地址，结构参考 [Magpie 的公开预设](https://github.com/yetone/magpie/blob/20db4b1f37a5011343229571fb4583fa8e5d0964/internal/provider/presets.go)。图标来自 LobeHub Icons 和 Magpie，授权文本见 [icons-LICENSE.txt](../src/art/icons-LICENSE.txt) 和 [magpie-LICENSE.txt](../src/art/magpie-LICENSE.txt)。头像随网页内嵌，识别模型时不会把服务地址或模型名提交给图标站。
 
-- [wire.ts](../src/ai/wire.ts) 将基础地址或完整接口地址转换为请求，区分模型列表和推理地址。自定义中转保留用户给出的路径。纯数字模式和 Grok 结构化请求的协商由 [client.ts](../src/ai/client.ts) 处理。
+- [wire.ts](../src/ai/wire.ts) 将基础地址或完整接口地址转换为请求，区分模型列表和推理地址。自定义服务保留用户给出的路径。纯数字模式和 Grok 结构化请求的协商由 [client.ts](../src/ai/client.ts) 处理。
 - [answers.ts](../src/ai/answers.ts) 读取最终答案、流式文本或决策接口的 `answers.move.choice`，校验唯一编号和范围。模型返回的原文不会显示为报错。
 - [Providers.tsx](../src/ui/Providers.tsx) 实现预设、协议选择、同站配置和分座。识别顺序为手动选择、模型标识、路由前缀、模型列表厂商元数据、服务默认图标。旧版中已移除的预设会按自定义服务读入。
 - 新增协议时需同步修改 Node、Windows 和 Android 的请求路径与认证头白名单。四种传输方式都限制跳转。测试只在本机生成模拟回复，真实服务的账号权限、限额与可用区域以服务商为准。
 
 ### 聚会骰盅与房间同步
 
-[ShakeDetector.java](../android/ShakeDetector.java) 用传感器的单调时间戳计算连续摇动。每隔至少 50 毫秒比较一次读数，以适配高采样率传感器。有效脉冲之间至少相隔 80 毫秒，间隔超过 460 毫秒重置。满 2,000 毫秒触发一次，持续摇动不重复触发。手动点击也会结束本次手势。[DiceMotion.java](../android/DiceMotion.java) 在前台监听加速度并驱动马达，只向页面发送进度和触发通知。退到后台或离开骰盅会注销监听并停止振动。
+[ShakeDetector.java](../android/ShakeDetector.java) 使用单调时间戳，按至少 50 毫秒的间隔比较加速度，识别间隔 85～630 毫秒的两次有效脉冲。第二次脉冲到达时触发，持续摇动不会重复掷骰。短暂的冷却能避免点击、马达和传感器同时触发。[DiceMotion.java](../android/DiceMotion.java) 只向页面报告识别成功的手势。退到后台或离开骰盅会注销监听并停止振动。
 
 [DiceRound](../src/dice/round.ts) 在房主端每局为实际参与者各生成一次点数。开盅前，返回的视图仅包含各座位是否已摇，以及已摇玩家本人的点数。首个开盅请求固定本局结果，后续请求读取相同汇总。提前开盅也包含尚未摇的玩家。房间校验座位凭证和局号，点数不由客席提交。掉线重连可恢复本局，替补新玩家无法查看前任的骰子。传输仍为局域网明文 HTTP，房主掌握全局数据。
 
@@ -91,7 +91,7 @@ npm run test:release
 
 [打包脚本](../scripts/package.mjs) 核对 EXE 和 APK 内的页面与当前网页构建一致，再按允许的文件列表压缩并逐项解压比对。[发行测试](../tests/release.mjs) 复核校验清单、单独附件和解压后文件，实际启动本地网页服务和 EXE，测试开房、入座、换牌、解散、模型请求和系统加密存储。源码由 GitHub 根据版本标签提供。
 
-在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.3.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
+在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.4.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
 
 ## 验证规则与界面
 
@@ -110,10 +110,11 @@ npm test
 | npm 脚本，用 `npm run` 执行 | 验证内容 |
 | --- | --- |
 | `test:browser`、`test:layout` | 单机、恢复对局、模型绑定、各人数桌面与手机布局 |
-| `test:grok`、`test:appearance` | Grok 中转协议和合法动作、自选图片与本机持久化 |
+| `test:grok`、`test:appearance` | Grok 自定义接口协议和合法动作、自选图片与本机持久化 |
 | `test:providers` | 本机模拟服务，验证请求头、完整地址、同站分座、模型别名和跨牌桌头像 |
 | `test:dice`、`test:android-dice` | 前者通过模拟应用接口验证横竖屏、计数与隐藏状态，后者在 Android 模拟器注入加速度并检查系统振动服务、后台切换和离场 |
-| `test:shake` | JDK 直接验证传感器计时边界、中断、连续动作去重、手动点击和恢复 |
+| `test:picker`、`test:android-picker` | [统一选择弹窗](../src/ui/Picker.tsx) 的触屏、键盘、搜索、嵌套返回和席位联动，浏览器另测旧配置迁移 |
+| `test:shake` | JDK 验证 20～200 Hz 采样下的短摇、脉冲间隔、连续动作去重、手动点击和恢复 |
 | `test:lan-dice` | 九个浏览器客户端，每人 99 颗，逐家核对私看、重连、并发开盅、提前开盅、汇总和连续三局 |
 | `test:android-room-dice` | Android 和浏览器双向开房，手势、盖盅、跨端汇总和下一局 |
 | `test:opening`、`test:reactions` | 四位玩家同时选牌和定缺、表情、弃牌保密和结算亮牌 |
