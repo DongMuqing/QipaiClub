@@ -106,7 +106,7 @@
 .win-tag {display:flex;gap:3px;align-items:center;left:72px;top:5px;background:#df4a2f;--deep:#ad331c}
 .ready-tag {background:#1c9152;--deep:#18714a}
 .model-tag {background:#fffcf4;color:#645946;--deep:#d8ccaf;border:1px solid #dcd1bb;top:100%;margin-top:6px;font-size:11px;letter-spacing:0;max-width:145px;overflow:hidden;text-overflow:ellipsis}
-.pos-2 .model-tag {left:93%;top:12px}
+.pos-2 .model-tag {left:98%;top:28px}
 .pos-1 .missing-tag {right:-15px;left:auto}
 .pos-1 .dealer-tag {right:-5px;left:auto}
 .pos-1 .win-tag {left:0;right:auto;transform:translateX(-50%)}

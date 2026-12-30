@@ -73,6 +73,11 @@ export function answerText(raw:string,serviceError:(status:number,text:string)=>
     // OpenAI proxies sometimes wrap the whole response in `data` or `result`.
     const d=item?.data??item?.result??item
     if(d?.error||d?.response?.error||d?.type==='error'||d?.type==='response.failed')throw serviceError(200,line)
+    if(d?.answers?.move){
+      const selected=d.answers.move.choice
+      if(typeof selected==='string'||typeof selected==='number')answer+=String(selected)
+      continue
+    }
     const first=d?.choices?.[0],msg=first?.message??first?.delta??d?.message
     if(first?.finish_reason==='length'||d?.status==='incomplete'||d?.type==='response.incomplete')throw new ReplyError('模型回复被截断，请检查中转站的输出长度限制')
     if(first?.finish_reason==='content_filter'||msg?.refusal)throw new ReplyError('模型拒绝了本次请求，请核对模型或切换供应商')

@@ -8,13 +8,14 @@ export async function bundle(key='full') {
   const edition=editions.find(v=>v.key===key)
   const result = await build({
     entryPoints:['src/main.tsx'], bundle:true, minify:true, format:'iife', target:['chrome104','safari16.4','firefox115'],
-    define:{'process.env.NODE_ENV':'"production"',ALL_GAMES:String(edition.full),APP_VERSION:JSON.stringify(version)}, write:false, outdir:'dist', loader:{'.svg':'dataurl'},
+    define:{'process.env.NODE_ENV':'"production"',ALL_GAMES:String(edition.full),APP_VERSION:JSON.stringify(version)}, write:false, outdir:'dist', loader:{'.svg':'dataurl','.png':'dataurl'},
     jsx:'automatic', legalComments:'inline', charset:'utf8', logLevel:'warning',
   })
   const text = type => result.outputFiles.find(f=>f.path.endsWith(type)).text
   const favicon = (await readFile(edition.icon)).toString('base64')
   const licenses = await Promise.all(['react','react-dom','scheduler','lucide-react','jsqr'].map(async pkg=>pkg+'\n'+await readFile(`node_modules/${pkg}/LICENSE`,'utf8')))
   licenses.push('@lobehub/icons-static-svg\n'+await readFile('src/art/icons-LICENSE.txt','utf8'))
+  licenses.push('Magpie · 供应商接口参考及部分服务图标\n'+await readFile('src/art/magpie-LICENSE.txt','utf8'))
   licenses.push('qrcode-generator\n'+await readFile('src/art/qr-LICENSE.txt','utf8'))
   return `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">

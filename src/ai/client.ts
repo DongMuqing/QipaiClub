@@ -3,6 +3,8 @@ import { seats, suitNames, tileName, wind } from '../game/tiles'
 import { meldNames, type Move, type Round } from '../game/types'
 import { native, nativeRequest, tokenFor, type Provider } from './providers'
 import { answerText as extractAnswer, parseChoice, ReplyError } from './answers'
+import {endpoint,requestData,parseModels,isGrok,type Wire} from './wire'
+export {endpoint,requestData,cleanKey,isGrok} from './wire'
 export {parseChoice} from './answers'
 
 export function moveLabel(m: Move) {
@@ -36,58 +38,6 @@ export function gamePrompt(g: Round) {
   return { prompt, options: options.map(([, m]) => m) }
 }
 
-type Wire = {url:string; method:'POST'|'GET'; headers:Record<string,string>; body:string}
-function root(p:Provider) {
-  let url:URL
-  try { url=new URL(p.url.trim()) }catch{throw new Error('请填写有效的 API 地址')}
-  const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname)
-  if (!(url.protocol==='https:'||local&&url.protocol==='http:') || url.username || url.password || url.hash || url.search) {
-    throw new Error('请使用 HTTPS 或本机地址，密钥请单独填写')
-  }
-  const prefix=url.href.replace(/\/+$/,'').replace(/\/(chat\/completions|responses|messages|models(?:\/[^/]+:generateContent)?)$/i,'')
-  if (prefix===url.origin) return prefix+(p.protocol==='gemini'?'/v1beta':'/v1')
-  return prefix
-}
-export function endpoint(p:Provider,list=false) {
-  const base=root(p)
-  if(list)return base+'/models'
-  if(!p.model.trim())throw new Error('请填写模型 ID，或点击「获取模型」选择')
-  switch(p.protocol){
-    case 'anthropic':return base+'/messages'
-    case 'gemini':return `${base}/models/${encodeURIComponent(p.model.trim().replace(/^models\//,''))}:generateContent`
-    case 'responses':return base+'/responses'
-    default:return base+'/chat/completions'
-  }
-}
-export function cleanKey(t:string) {return t.trim().replace(/^Bearer\s+/i,'').trim()}
-export function isGrok(p:Provider){
-  return p.kind==='xai'||/(?:^|[^a-z])grok(?:[^a-z]|$)/i.test(p.model.trim())
-}
-export function requestData(p:Provider,prompt:string,token:string,list=false,choiceCount=0):Wire {
-  const url=endpoint(p,list), model=p.model.trim(), key=cleanKey(token)
-  if(!key||/[^\x21-\x7e]/.test(key))throw new Error('请检查 API Token 是否含多余空格或换行')
-  const headers:Record<string,string>={'Content-Type':'application/json'}
-  const messages=[{role:'user',content:prompt}]
-  let data:object
-  if(p.protocol==='anthropic') {
-    headers['x-api-key']=key;headers['anthropic-version']='2023-06-01'
-    if(!native)headers['anthropic-dangerous-direct-browser-access']='true'
-    data={model,messages,max_tokens:512}
-  }else if(p.protocol==='gemini') {
-    headers['x-goog-api-key']=key
-    data={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:p.numberOnly?'text/plain':'application/json'}}
-  }else{
-    headers.Authorization=`Bearer ${key}`
-    data=p.protocol==='responses'?{model,input:prompt,store:false,stream:false}:{model,messages,stream:false}
-    if(!list&&choiceCount>0&&!p.numberOnly&&isGrok(p)){
-      const choice={type:'integer',enum:Array.from({length:choiceCount},(_,i)=>i)}
-      const format={name:'game_move',strict:true,schema:{type:'object',properties:{choice},required:['choice'],additionalProperties:false}}
-      Object.assign(data,p.protocol==='responses'?{text:{format:{type:'json_schema',...format}}}:{response_format:{type:'json_schema',json_schema:format}})
-    }
-  }
-  return {url,headers,method:list?'GET':'POST',body:list?'':JSON.stringify(data)}
-}
-
 class UnsupportedFormat extends Error {}
 
 // Map known upstream failures to safe messages. Never display raw errors,
@@ -95,7 +45,8 @@ class UnsupportedFormat extends Error {}
 export function serviceError(status:number,text:string,list=false) {
   const match=(re:RegExp)=>re.test(text.slice(0,4096))
   let message:string
-  if (status===401||match(/invalid_api_key|api_key_(invalid|required)|无效.*令牌/i)) message='Token 无效或已过期，请核对密钥与服务地址'
+  if ([400,401,403].includes(status)&&match(/x-api-key/i)&&match(/authorization/i)&&match(/both|simultaneous|at the same time|only one|同时|二选一/i))message='接口只接受一种认证，请在「请求格式」中选 x-api-key 或 Bearer'
+  else if (status===401||match(/invalid_api_key|api_key_(invalid|required)|无效.*令牌/i)) message='Token 无效或已过期，请核对密钥与服务地址'
   else if(status===402||match(/insufficient_quota|余额不足|额度不足|insufficient balance/i))message='账户余额或配额不足'
   else if(status===429)message='服务限流，请稍后重试'
   else if(list && [400,404,405,501].includes(status))message='此网关未开放模型列表，请手动填写模型 ID'
@@ -142,19 +93,17 @@ async function request(wire:Wire,parent?:AbortSignal) {
   return text
 }
 
-export async function listModels(p:Provider,token:string,signal?:AbortSignal) {
+export async function discoverModels(p:Provider,token:string,signal?:AbortSignal) {
   const text=await request(requestData(p,'',token,true),signal)
   let data
   try{data=JSON.parse(text)}catch{throw new Error('模型列表格式异常，可手动填写模型 ID')}
   if (data?.error)throw serviceError(200,text,true)
-  const rows=Array.isArray(data)?data:data?.data??data?.models
-  const ids=new Set<string>()
-  if(Array.isArray(rows))for(const item of rows){
-    const value=typeof item==='string'?item:item?.id??item?.name
-    if(typeof value==='string'&&value.length>0&&value.length<=240&&!value.includes(cleanKey(token)))ids.add(value.replace(/^models\//,''))
-  }
-  if(!ids.size)throw new Error('账户没有返回可用模型，请核对分组或手动填写模型 ID')
-  return [...ids].sort((a,b)=>a.localeCompare(b))
+  const items=parseModels(data,token)
+  if(!items.length)throw new Error('账户没有返回可用模型，请核对分组或手动填写模型 ID')
+  return items
+}
+export async function listModels(p:Provider,token:string,signal?:AbortSignal){
+  return (await discoverModels(p,token,signal)).map(item=>item.id)
 }
 export function answerText(text:string){return extractAnswer(text,serviceError)}
 
@@ -166,7 +115,7 @@ export async function modelChoice(p:Provider,prompt:string,count:number,signal:A
   const key=JSON.stringify([endpoint(p),p.model.trim()])
   const ask=(plain:boolean)=>{
     const instruction=`编号从 0 开始，允许范围 0 至 ${count-1}。`+(plain?'只回复一个十进制整数，不加其他文字。':'仅回复 JSON 对象，字段 choice 的值为整数编号，不要解释或添加标记。')
-    const query=prompt.replace(/\n|$/,m=>instruction+m)
+    const query=['decision','decisions'].includes(p.protocol)?prompt:prompt.replace(/\n|$/,m=>instruction+m)
     return request(requestData({...p,numberOnly:plain},query,token,false,count),signal)
   }
   const plain=!!p.numberOnly||plainOnly.has(key)
@@ -183,6 +132,7 @@ export async function testProvider(p:Provider,token:string,signal?:AbortSignal) 
     return ''
   }catch(e){
     if(!(e instanceof ReplyError))throw e
+    if(['decision','decisions'].includes(p.protocol))return `接口已连接，出牌测试未通过。${e.message}。请核对决策模型与接口协议。`
     return `接口已连接，出牌测试未通过。${e.message}。${p.numberOnly?'请用「获取模型」核对模型 ID，或换用支持的协议。':'可开启「纯数字模式」后再次测试。'}`
   }
 }

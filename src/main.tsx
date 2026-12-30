@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Bot, CircleHelp, History, House, ListChecks, Maximize, Minimize, Settings, Trophy, Volume2, VolumeX, Wallet, X, LogOut } from 'lucide-react'
 import { android, defaultAI, migrateAI, native, identity, loadSecrets, namesBySeat, nativeRequest, portraitNames, type AIConfig, type Provider } from './ai/providers'
 import { remoteMove } from './ai/client'
+import { resolveBrand } from './ai/catalog'
 import { localMove } from './game/bot'
 import { canAct, choosing, newRound, step } from './game/engine'
 import { seats, type Seat } from './game/tiles'
@@ -27,6 +28,7 @@ import './styles.css'
 import {Network} from './lan/Network'
 import {visitor} from './lan/transport'
 import {Orientation} from './ui/Orientation'
+import {DiceRoom} from './dice/DiceRoom'
 import {ReactionButton,TableReactions} from './ui/Reactions'
 import {reactionDuration,type Reaction} from './reactions'
 import './ui/landscape.css'
@@ -147,7 +149,7 @@ function App(){
   const openingIssue=useCallback((p:Provider,e:unknown)=>{
     const detail=(e as Error).message
     setFailures(prev=>({...prev,[p.id]:detail}))
-    notify(`${p.name} ${detail}，本地 AI 已接管`)
+    notify(`${resolveBrand(p).name} ${detail}，本地 AI 已接管`)
   },[notify])
   const act=useCallback((m:Choice)=>{
     if(!table||done(table))return
@@ -180,7 +182,7 @@ function App(){
       catch(e){
         if(paused)return
         const detail=(e as Error).message
-        setFailures(prev=>({...prev,[provider.id]:detail}));act(fallback());notify(`${provider.name} ${detail}，本地 AI 已接管`)
+        setFailures(prev=>({...prev,[provider.id]:detail}));act(fallback());notify(`${resolveBrand(provider).name} ${detail}，本地 AI 已接管`)
         return
       }
       if(!paused)act(choice)
@@ -248,6 +250,7 @@ function App(){
       showCards?<poker.Room p={cards} ids={ids} open={open} act={act} auto={auto} automate={automate}/>:null}
     {toast&&<button role="status" className="toast" onClick={()=>display('')}>{toast}<X size={14}/></button>}
     {storageWarning&&<span className="storage-warning"><CircleHelp size={16}/>浏览器未允许保存进度</span>}
+    {panel==='dice'&&home&&android&&<DiceRoom close={close} sound={prefs.sound}/>}
     {panel==='new'&&<NewDialog close={close} rules={draft} start={rules=>begin({kind:'mahjong',rules})} completed={done(table)||!g}/>}
     {poker&&(panel==='three'||panel==='texas')&&<poker.Start kind={panel} close={close} start={(base,count,bigBlind)=>begin({kind:panel,base,count,bigBlind})}/>}
     {panel==='leave'&&queued&&table&&<Modal title="切换对局" icon={LogOut} close={close} className="narrow" footer={<><button className="btn" onClick={close}>取消</button><button className="btn gold" onClick={()=>begin(queued,true)}>确认换桌</button></>}>

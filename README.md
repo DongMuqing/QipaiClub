@@ -2,7 +2,7 @@
   <img src="src/art/full.svg" width="76" height="76" alt="棋牌小馆图标">
 </p>
 <h1 align="center">棋牌小馆 · QipaiClub</h1>
-<p align="center">四川麻将 · 炸金花 · 德州扑克</p>
+<p align="center">四川麻将 · 炸金花 · 德州扑克 · Android 聚会骰盅</p>
 <p align="center">
   <a href="https://github.com/DongMuqing/QipaiClub/releases/latest"><strong>下载最新版本</strong></a> &nbsp;·&nbsp;
   <a href="#运行界面">运行界面</a> &nbsp;·&nbsp;
@@ -11,26 +11,34 @@
   <a href="docs/development.md">构建与测试</a>
 </p>
 
-棋牌小馆是一款用 React 和 TypeScript 编写的跨平台棋牌游戏。一个人可以离线和本地 AI 练牌，也可以给不同座位指定模型。朋友聚在一起时，一台设备开房，其他人用手机扫码或打开邀请链接就能同桌。
+棋牌小馆是一款用 React 和 TypeScript 编写的跨平台棋牌游戏。一个人可以离线练牌，也可以让不同厂商的模型同桌对战。朋友聚在一起时，一台设备开房，其他人用手机扫码或打开邀请链接就能入座。Android 还提供离线骰盅，摇动手机就能掷骰、数点。
 
 [![棋牌小馆游戏大厅，三张卡片分别进入四川麻将、炸金花和德州扑克，下方可创建或加入局域网房间](docs/screenshots/lobby.webp)](docs/screenshots/lobby.webp)
 
 ## 下载与运行
 
-三个平台都包含全部玩法。单机无需注册，也无需配置 API 密钥。
+三个平台都包含四川麻将、炸金花和德州扑克。聚会骰盅在 Android 应用中提供。单机无需注册，也无需配置 API 密钥。
 
-| v3.1.1 下载 | 如何运行 | 可直接开房 |
+| v3.2.0 下载 | 如何运行 | 可直接开房 |
 | --- | --- | :---: |
-| [Windows x64 · EXE](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-windows-x64.exe) | 在 Windows 10 / 11 上双击运行，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和 .NET Framework 4.8 | 可以 |
-| [Android · APK](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-android.apk) | Android 8.0 及以上，安装后打开。建议保持系统 WebView 更新 | 可以 |
-| [浏览器 · 单文件 HTML](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-web.html) | 下载后用现代浏览器打开，可离线单机或加入已有房间 | 需本地服务 |
-| [完整包 · ZIP](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/QipaiClub-v3.1.1-bundle.zip) | 含以上三个文件、本地网页服务和第三方许可。解压后运行 `node server.mjs --portable`，Windows 也可双击 `启动本地网页版.cmd` | 可以 |
+| [Windows x64 · EXE](https://github.com/DongMuqing/QipaiClub/releases/download/v3.2.0/QipaiClub-v3.2.0-windows-x64.exe) | 在 Windows 10 / 11 上双击运行，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/) 和 .NET Framework 4.8 | 可以 |
+| [Android · APK](https://github.com/DongMuqing/QipaiClub/releases/download/v3.2.0/QipaiClub-v3.2.0-android.apk) | Android 8.0 及以上，安装后打开。建议保持系统 WebView 更新 | 可以 |
+| [浏览器 · 单文件 HTML](https://github.com/DongMuqing/QipaiClub/releases/download/v3.2.0/QipaiClub-v3.2.0-web.html) | 下载后用现代浏览器打开，可离线单机或加入已有房间 | 需本地服务 |
+| [完整包 · ZIP](https://github.com/DongMuqing/QipaiClub/releases/download/v3.2.0/QipaiClub-v3.2.0-bundle.zip) | 含以上三个文件、本地网页服务和第三方许可。解压后运行 `node server.mjs --portable`，Windows 也可双击 `启动本地网页版.cmd` | 可以 |
 
-网页服务需要 [Node.js](https://nodejs.org/)，推荐 22 或 24。默认访问 <http://127.0.0.1:5173/>，使用期间请保留服务窗口。Windows 程序未签署发布者证书，首次打开可能出现系统提示。可从 [版本页](https://github.com/DongMuqing/QipaiClub/releases/tag/v3.1.1) 下载 [SHA-256 校验清单](https://github.com/DongMuqing/QipaiClub/releases/download/v3.1.1/SHA256SUMS.txt) 核对文件。
+网页服务需要 [Node.js](https://nodejs.org/)，推荐 22 或 24。默认访问 <http://127.0.0.1:5173/>，使用期间请保留服务窗口。Windows 程序未签署发布者证书，首次打开可能出现系统提示。可从 [版本页](https://github.com/DongMuqing/QipaiClub/releases/tag/v3.2.0) 下载 [SHA-256 校验清单](https://github.com/DongMuqing/QipaiClub/releases/download/v3.2.0/SHA256SUMS.txt) 核对文件。
 
 ## 运行界面
 
 以下截图来自实际对局和房间设置。点击图片可查看大图。
+
+| AI 供应商 · 按分类选择 | 同站多模型 · 不同厂商同桌 |
+| :---: | :---: |
+| [![按厂商、中转、本地服务和决策模型选择服务](docs/screenshots/providers.webp)](docs/screenshots/providers.webp) | [![麻将桌上的三个对手分别显示 xAI、DeepSeek 和 Claude 头像](docs/screenshots/ai-table.webp)](docs/screenshots/ai-table.webp) |
+
+| Android 大厅 | 公开摇骰 · 自动统计 | 盖盅摇骰 · 开盅查看 |
+| :---: | :---: | :---: |
+| [![手机大厅的聚会骰盅入口](docs/screenshots/android-lobby.webp)](docs/screenshots/android-lobby.webp) | [![安卓骰盘和一至六点的数量统计](docs/screenshots/dice-open.webp)](docs/screenshots/dice-open.webp) | [![开盅前隐藏点数和统计](docs/screenshots/dice-covered.webp)](docs/screenshots/dice-covered.webp) |
 
 | 四川麻将 · 四家同时换三张 | 局域网 · 自选人数、盲注与局数 |
 | :---: | :---: |
@@ -38,12 +46,14 @@
 | **炸金花 · 八人桌看牌** | **德州扑克 · 九人桌翻牌** |
 | [![八人炸金花牌桌](docs/screenshots/three-card.webp)](docs/screenshots/three-card.webp) | [![德州扑克九人桌和三张公共牌](docs/screenshots/holdem.webp)](docs/screenshots/holdem.webp) |
 
-| 手机大厅 | Android 扫码入房 | 连打结束与本场总分 |
+| 手机浏览器大厅 | Android 扫码入房 | 连打结束与本场总分 |
 | :---: | :---: | :---: |
 | [![竖屏手机大厅](docs/screenshots/phone-lobby.webp)](docs/screenshots/phone-lobby.webp) | [![安卓应用中的扫码入房和识别截图入口](docs/screenshots/android-join.webp)](docs/screenshots/android-join.webp) | [![三局连打后按盈亏排序，显示双方底牌](docs/screenshots/series.webp)](docs/screenshots/series.webp) |
 
 <details>
-<summary>查看更多界面 · Android 横屏、桌上表情和九人摊牌</summary>
+<summary>查看更多界面 · Android 横屏、20 颗骰子、桌上表情和九人摊牌</summary>
+
+[![横屏骰盅同时展示 20 颗骰子与统计](docs/screenshots/dice-wide.webp)](docs/screenshots/dice-wide.webp)
 
 [![Android 横屏打麻将，切换方向后保留选牌](docs/screenshots/android-table.webp)](docs/screenshots/android-table.webp)
 
@@ -65,6 +75,10 @@
 
 单机每人起始 **10,000 豆**，三种玩法共用本机余额。牌桌上的「记分牌」显示各家得分，大厅的「豆子账本」保留最近 100 笔收支。豆子仅供游戏记分，余量不足时会免费补充，无法充值、提现或兑换。
 
+### 聚会骰盅
+
+打开 Android 大厅的「聚会骰盅」，选 **1～20 颗**，摇动手机或点「摇一摇」。公开模式会显示每种点数各有几颗和总点数。盖盅模式需要手动开盅，盖回再看仍是同一次结果。可以独立关闭摇动感应或振动反馈。骰盅在本机运行，不消耗豆子。[查看操作与设备支持](docs/guide.md#聚会骰盅)
+
 ### 和朋友联机
 
 1. 连接同一可信局域网。房主点「创建房间」，选择玩法、人数、真人席位、初始豆子和连续局数。三人想打六人德州时，选 6 人桌和 3 个真人席位，其余由本地 AI 补齐。
@@ -75,7 +89,11 @@
 
 ### 和 AI 对战
 
-在「AI 供应商」中选择预设或自定义服务，填写 API 地址和 Token，获取模型，分配座位，再点「测试连接」和「保存」。支持 OpenAI 兼容接口、OpenAI Responses、Anthropic Messages 与 Gemini API。使用 xAI / Grok 或中转站时，请以该账号可用的模型 ID 为准。[查看协议、纯数字模式和常见报错](docs/guide.md#配置外部模型)
+1. 在「AI 供应商」中选服务，或点「自定义供应商」粘贴中转地址。目录参考 [Magpie](https://github.com/yetone/magpie)，包括 **34 个厂商及套餐、26 个中转服务、9 个本地服务、5 个决策模型**。可按地区、套餐和协议切换请求格式。
+2. 填写 Token，点「获取模型」或手填模型 ID。确认对战头像，分配座位，点「测试连接」和「保存」。使用 xAI / Grok 时请选账号实际可用的文本模型。
+3. 想用同一个中转站安排多种对手，在已保存的配置旁点「同站模型」。游戏从模型 ID 和列表中的厂商字段识别 **28 家模型厂商**。中转站使用别名时，可以手动指定头像。每个配置可以独立分座。
+
+[查看协议、认证头、纯数字模式和常见报错](docs/guide.md#配置外部模型)。不同账户可用的模型和接口可能不同，协议测试使用本机模拟服务。
 
 外部服务仅用于单机，调用可能计费。每次请求只包含对应座位能看到的牌局信息和合法选项。浏览器在当前标签页会话中保存 Token，Windows 和 Android 可选择用系统提供的加密机制记住密钥。局域网补位和托管使用本地 AI。
 
@@ -101,6 +119,8 @@ flowchart TD
 | [四川麻将](src/game/engine.ts) · [算番](src/game/scoring.ts) | `legalMoves` 枚举合法操作，`step` 推进对局。换牌与定缺按座位收集选择。算番时回溯拆分顺子、刻子与对子，并单独判断七对。 |
 | [扑克](src/poker/engine.ts) · [牌型](src/poker/cards.ts) | 炸金花比较三张牌型，德州从可用牌中选最佳五张。结算按投入分层，分别计算每个底池的参与资格和分配额。 |
 | [麻将 AI](src/game/bot.ts) · [扑克 AI](src/poker/bot.ts) · [模型适配](src/ai/client.ts) | 本地麻将 AI 缓存各花色的拆牌结果，评估向听数和有效进张。外部模型从合法动作中选编号，超时或返回无效值时由本地 AI 接手。 |
+| [服务目录](src/ai/catalog.ts) · [协议适配](src/ai/wire.ts) | 根据厂商、地区和协议组合地址、认证头和请求体，兼容 Chat Completions、Responses、Messages、Gemini、System One 和 Perplexity Decisions。厂商头像随应用打包。 |
+| [聚会骰盅](src/dice) · [安卓传感器](android/DiceMotion.java) | 加速度传感器识别连续摇动，振动马达模拟碰撞和落定。浏览器随机数接口生成点数，Canvas 绘制旋转和弹跳，动画结束后按结果落面。 |
 | [房间](src/lan/core.ts) · [通信](src/lan/transport.ts) | 房主校验操作，按座位旋转视角并隐藏暗牌和牌堆。房间更新序号与行动轮次分开记录，发送表情不改变出牌权。 |
 | [存档](src/store.ts) · [外观](src/art/Images.tsx) | 使用本地存储保存设置和进度，用 IndexedDB 管理自选图片。联机只同步头像编号。 |
 | [Windows](desktop) · [Android](android) | Windows 使用 WinForms 和 WebView2，Android 使用 Java 和系统 WebView。可选的密钥存储分别采用 DPAPI 和 Android Keystore 配合 AES-GCM。 |

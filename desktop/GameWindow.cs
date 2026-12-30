@@ -25,7 +25,7 @@ namespace Chuanma {
             Timeout = TimeSpan.FromSeconds(60), MaxResponseContentBufferSize = 1024 * 1024
         };
         readonly HashSet<string> allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
-            "Authorization", "x-api-key", "anthropic-version", "anthropic-dangerous-direct-browser-access", "x-goog-api-key"
+            "Authorization", "x-api-key", "anthropic-version", "anthropic-dangerous-direct-browser-access", "x-goog-api-key", "api-key", "ark-beta-systemone-api"
         };
         LanHost rooms;
         bool full = false;
@@ -134,12 +134,12 @@ namespace Chuanma {
                 throw new ArgumentException();
             string path = dest.AbsolutePath;
             bool list = data.ContainsKey("method") && (string)data["method"] == "GET";
-            if (list ? !path.EndsWith("/models") : (!path.EndsWith("/chat/completions") && !path.EndsWith("/responses") && !path.EndsWith("/messages") && !path.EndsWith(":generateContent"))) throw new ArgumentException();
+            if (list ? !path.EndsWith("/models") : (!path.EndsWith("/chat/completions") && !path.EndsWith("/responses") && !path.EndsWith("/messages") && !path.EndsWith(":generateContent") && !path.EndsWith(":rawPredict") && !path.EndsWith("/systemone") && !path.EndsWith("/decisions"))) throw new ArgumentException();
             string body = (string)data["body"];
             if (body.Length > 131072) throw new ArgumentException();
             using (var req = new HttpRequestMessage(list ? HttpMethod.Get : HttpMethod.Post, dest)) {
                 if (!list) req.Content = new StringContent(body, Encoding.UTF8, JsonType);
-                req.Headers.UserAgent.ParseAdd("Chuanma/3.1");
+                req.Headers.UserAgent.ParseAdd("Chuanma/3.2");
                 foreach (var pair in (Dictionary<string,object>)data["headers"]) {
                     var value = (string)pair.Value;
                     if (pair.Key == "Content-Type" && value == JsonType) continue;
@@ -235,7 +235,7 @@ namespace Chuanma {
                 string check = "";
                 if (int.TryParse(Environment.GetEnvironmentVariable("CHUANMA_TEST_PORT"),out port) && port>0 && port<65536) {
                     // Select OpenAI and enter a dedicated local mock endpoint with a dummy token.
-                    await core.ExecuteScriptAsync("document.querySelector('.preset-grid button').click()");
+                    await core.ExecuteScriptAsync("document.querySelector('.preset-grid [data-provider=openai]').click()");
                     await Task.Delay(170);
                     await core.ExecuteScriptAsync(@"(()=>{
                       const fields=document.querySelectorAll('.form-grid input');

@@ -16,7 +16,7 @@ npm run dev
 | 命令 | 结果 |
 | --- | --- |
 | `npm run typecheck` | 运行 TypeScript 类型检查 |
-| `npm test` | 运行麻将、扑克、账本、模型请求与局域网房间逻辑测试 |
+| `npm test` | 运行麻将、扑克、账本、服务预设、模型请求、骰子和局域网房间逻辑测试 |
 | `npm run build` | 生成可直接打开的 `dist/index.html` 和供应用打包的同一页面 `dist/full/index.html` |
 | `npm run verify` | 顺序执行类型检查、规则测试和网页构建 |
 | `npm start` | 通过本地服务运行已经构建的页面 |
@@ -30,6 +30,21 @@ npm run dev
 - [src/lan/core.ts](../src/lan/core.ts) 中的 `RoomCore` 运行在房主端。房间用 `rev` 表示状态变化，用 `turn` 校验操作是否仍适用于当前阶段。同一阶段可以接收不同座位的换牌与定缺，重复提交会被拒绝。客席端仅收到为自己生成的牌局视图。
 - [src/lan/transport.ts](../src/lan/transport.ts) 连接房间逻辑和各端 HTTP 服务。三端适配代码位于 [scripts/lan.mjs](../scripts/lan.mjs)、[desktop/LanHost.cs](../desktop/LanHost.cs) 和 [android/LanHost.java](../android/LanHost.java)。
 - [src/art](../src/art) 存放 SVG 图形、头像、牌面和本机图片管理。脚本、样式和内置图形会随网页一起打包，单机不依赖外部图片服务。
+
+### 模型接入
+
+[catalog.ts](../src/ai/catalog.ts) 保存厂商、地区和套餐对应的协议地址，结构参考 [Magpie 的公开预设](https://github.com/yetone/magpie/blob/20db4b1f37a5011343229571fb4583fa8e5d0964/internal/provider/presets.go)。图标来自 LobeHub Icons 和 Magpie，授权文本见 [icons-LICENSE.txt](../src/art/icons-LICENSE.txt) 和 [magpie-LICENSE.txt](../src/art/magpie-LICENSE.txt)。头像随网页内嵌，识别模型时不会把服务地址或模型名提交给图标站。
+
+- [wire.ts](../src/ai/wire.ts) 将基础地址或完整接口地址转换为请求，区分模型列表和推理地址。自定义中转保留用户给出的路径。纯数字模式和 Grok 结构化请求的协商由 [client.ts](../src/ai/client.ts) 处理。
+- [answers.ts](../src/ai/answers.ts) 读取最终答案、流式文本或决策接口的 `answers.move.choice`，校验唯一编号和范围。模型返回的原文不会显示为报错。
+- [Providers.tsx](../src/ui/Providers.tsx) 实现预设、协议选择、同站配置和分座。识别顺序为手动选择、模型标识、路由前缀、模型列表厂商元数据、服务默认图标。旧版中已移除的预设会按自定义服务读入。
+- 新增协议时需同步修改 Node、Windows 和 Android 的请求路径与认证头白名单。四种传输方式都限制跳转。测试只在本机生成模拟回复，真实服务的账号权限、限额与可用区域以服务商为准。
+
+### 安卓聚会骰盅
+
+[DiceMotion.java](../android/DiceMotion.java) 仅在骰盅前台启用加速度监听。两次间隔合适的加速脉冲触发一次摇动，冷却期避免手势和马达震动重复触发。原始采样留在设备内，WebView 只接收摇动通知。离场或退到后台会注销监听并停止振动。
+
+[roll.ts](../src/dice/roll.ts) 用 `crypto.getRandomValues` 取字节，舍弃 252～255，给每种点数留下 42 个等概率值。[Scene.tsx](../src/dice/Scene.tsx) 用 Canvas 绘制立方体面、点阵、旋转与衰减弹跳。动画帧率和屏幕方向不会更改已生成的点数。[DiceRoom.tsx](../src/dice/DiceRoom.tsx) 只保存数量、模式与开关，盖盅时从界面和无障碍描述中一起隐藏结果。
 
 ## 构建 Windows 版
 
@@ -74,7 +89,7 @@ npm run test:release
 
 [打包脚本](../scripts/package.mjs) 核对 EXE 和 APK 内的页面与当前网页构建一致，再按允许的文件列表压缩并逐项解压比对。[发行测试](../tests/release.mjs) 复核校验清单、单独附件和解压后文件，实际启动本地网页服务和 EXE，测试开房、入座、换牌、解散、模型请求和系统加密存储。源码由 GitHub 根据版本标签提供。
 
-在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.1.1-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
+在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.2.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
 
 ## 验证规则与界面
 
@@ -94,6 +109,8 @@ npm test
 | --- | --- |
 | `test:browser`、`test:layout` | 单机、恢复对局、模型绑定、各人数桌面与手机布局 |
 | `test:grok`、`test:appearance` | Grok 中转协议和合法动作、自选图片与本机持久化 |
+| `test:providers` | 本机模拟服务，验证请求头、完整地址、同站分座、模型别名和跨牌桌头像 |
+| `test:dice`、`test:android-dice` | 前者通过模拟应用接口验证横竖屏、计数与隐藏状态，后者在 Android 模拟器注入加速度并检查系统振动服务、后台切换和离场 |
 | `test:opening`、`test:reactions` | 四位玩家同时选牌和定缺、表情、弃牌保密和结算亮牌 |
 | `test:series` | 自定义底豆、封顶、盲注和局数，局间暂停、恢复、下一场归零 |
 | `test:lan`、`test:lan-full` | 独立客户端入座、刷新续座、八人炸金花和九人德州的结算一致性 |

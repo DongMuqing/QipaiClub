@@ -177,7 +177,7 @@ export function DefaultPortrait({seat}:{seat:number}){
 }
 export const Portrait=memo(function Portrait({seat,src}:{seat:number;src?:string}){
   const custom=useImages().images[`face-${seat}`]
-  if(custom)return <img src={custom} alt="" className="user-picture"/>
   if(src)return <img src={src} alt="" className="model-mark"/>
+  if(custom)return <img src={custom} alt="" className="user-picture"/>
   return <DefaultPortrait seat={seat}/>
 })

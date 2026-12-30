@@ -7,6 +7,8 @@ import { Change,Coin, Modal, type Panel } from '../ui/Controls'
 import { ModeTable } from '../ui/Dialogs'
 import { done, title, startingBeans, type Session } from './session'
 import { HeroArt } from './Artwork'
+import { android } from '../ai/providers'
+import { DiceEntry } from '../dice/DiceRoom'
 import './lobby.css'
 
 const money=(n:number)=>n.toLocaleString('en-US')
@@ -38,6 +40,7 @@ export function Lobby({lan,session:s,ids,rules,choose,open,start,resume,edit}:Ho
             <button className="btn gold" onClick={()=>start(rules)}>开始对局<ArrowRight/></button></div>
         </div>
       </div>}
+      {android&&<DiceEntry open={()=>open('dice')}/>}
       <section className="lan-banner">
         <div><Wifi/><span><b>局域网对战</b><small>同一 Wi-Fi · 扫码入座</small></span></div>
         <button className="btn gold" onClick={()=>lan('create')}><Wifi/>创建房间</button>

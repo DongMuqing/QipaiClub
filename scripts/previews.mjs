@@ -58,7 +58,9 @@ for(const [source,name] of [
   ['android/results/landscape-full','12-安卓横屏'],['android/results/qr-entry','13-扫码入房'],
   ['android/results/emotes-full','14-对局表情'],['lan-full/settled-8','15-炸金花结算'],['lan-full/settled-9','16-德州结算'],
   ['series/create-mahjong','17-自定义麻将房间'],['series/break','18-连打倒计时'],['series/final-phone','19-本场总分'],
-  ['android/results/reaction-full','20-横屏亮表情'],['series/texas-custom','21-自定义盲注']
+  ['android/results/reaction-full','20-横屏亮表情'],['series/texas-custom','21-自定义盲注'],
+  ['providers/catalog','22-模型厂商'],['providers/contest','23-不同厂商同桌'],['android/results/dice-hall','24-Android大厅'],
+  ['android/results/dice-shake','25-公开摇骰'],['android/results/dice-covered','26-盖盅摇骰'],['android/results/dice-wide','27-横屏骰盅']
 ]){
   try{await copyFile('.cache/'+source+'.png',join(folder,name+'.png'));console.log('✓ '+name)}catch(e){if(e.code!=='ENOENT')throw e}
 }

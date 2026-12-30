@@ -11,7 +11,7 @@ const localFile=process.argv.includes('--portable')
 const port=Number(process.env.PORT||5173)
 const host='127.0.0.1'
 const dev=process.argv.includes('--dev')
-const allowed = new Set(['content-type','authorization','x-api-key','anthropic-version','x-goog-api-key','anthropic-dangerous-direct-browser-access'])
+const allowed = new Set(['content-type','authorization','x-api-key','anthropic-version','x-goog-api-key','api-key','ark-beta-systemone-api','anthropic-dangerous-direct-browser-access'])
 
 // Local development and preview only. Accept model requests only from our own
 // page, forward no cookies, allow only model endpoint POSTs, never redirect.
@@ -26,12 +26,12 @@ async function relay(req,res){
   const dest=new URL(url)
   const loopback=['localhost','127.0.0.1','[::1]'].includes(dest.hostname)
   if(!(dest.protocol==='https:'||loopback&&dest.protocol==='http:')||dest.username||dest.password||dest.hash||dest.search||
-     !(method==='GET'?dest.pathname.endsWith('/models'):method==='POST'&&/(\/chat\/completions|\/responses|\/messages|:generateContent)$/.test(dest.pathname))||!Object.keys(headers).every(k=>allowed.has(k.toLowerCase()))||
+     !(method==='GET'?dest.pathname.endsWith('/models'):method==='POST'&&/(\/chat\/completions|\/responses|\/messages|:generateContent|:rawPredict|\/systemone|\/decisions)$/.test(dest.pathname))||!Object.keys(headers).every(k=>allowed.has(k.toLowerCase()))||
      typeof body!=='string'||headers['Content-Type']!=='application/json'){
     res.writeHead(400).end();return
   }
   if(method==='POST')JSON.parse(body)
-  const api=(dest.protocol==='https:'?https:http).request(dest,{method,headers:{...headers,'User-Agent':'Chuanma/3.1'},timeout:54000},response=>{
+  const api=(dest.protocol==='https:'?https:http).request(dest,{method,headers:{...headers,'User-Agent':'Chuanma/3.2'},timeout:54000},response=>{
     const status=response.statusCode??502
     if(status>=300&&status<400){response.resume();res.writeHead(502).end();return}
     const chunks=[];let size=0

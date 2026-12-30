@@ -1,39 +1,6 @@
-import openai from '@lobehub/icons-static-svg/icons/openai.svg'
-import claude from '@lobehub/icons-static-svg/icons/claude-color.svg'
-import gemini from '@lobehub/icons-static-svg/icons/gemini-color.svg'
-import deepseek from '@lobehub/icons-static-svg/icons/deepseek-color.svg'
-import qwen from '@lobehub/icons-static-svg/icons/qwen-color.svg'
-import kimi from '@lobehub/icons-static-svg/icons/kimi-color.svg'
-import doubao from '@lobehub/icons-static-svg/icons/doubao-color.svg'
-import xai from '@lobehub/icons-static-svg/icons/xai.svg'
-import zhipu from '@lobehub/icons-static-svg/icons/zhipu-color.svg'
-import silicon from '@lobehub/icons-static-svg/icons/siliconcloud-color.svg'
-import minimax from '@lobehub/icons-static-svg/icons/minimax-color.svg'
-import brand from '../art/brand.svg'
-
-
-export const protocols = {openai: 'OpenAI 兼容', responses: 'OpenAI Responses', anthropic: 'Anthropic Messages', gemini: 'Gemini API'}
-export type Protocol = keyof typeof protocols
-
-function template(name: string, icon: string, url: string, model: string, protocol: Protocol = 'openai') {
-  return { name, icon, url, model, protocol }
-}
-export const presets = {
-  openai: template('OpenAI', openai, 'https://api.openai.com/v1', 'gpt-4o-mini'),
-  anthropic: template('Anthropic', claude, 'https://api.anthropic.com/v1', 'claude-haiku-4-5', 'anthropic'),
-  gemini: template('Google Gemini', gemini, 'https://generativelanguage.googleapis.com/v1beta', 'gemini-2.5-flash', 'gemini'),
-  deepseek: template('DeepSeek', deepseek, 'https://api.deepseek.com/v1', 'deepseek-chat'),
-  qwen: template('通义千问', qwen, 'https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-plus'),
-  kimi: template('Kimi', kimi, 'https://api.moonshot.cn/v1', 'moonshot-v1-8k'),
-  doubao: template('豆包', doubao, 'https://ark.cn-beijing.volces.com/api/v3', ''),
-  zhipu: template('智谱清言', zhipu, 'https://open.bigmodel.cn/api/paas/v4', 'glm-4-flash'),
-  silicon: template('硅基流动', silicon, 'https://api.siliconflow.cn/v1', 'Qwen/Qwen2.5-7B-Instruct'),
-  xai: template('xAI', xai, 'https://api.x.ai/v1', 'grok-3-mini'),
-  minimax: template('MiniMax', minimax, 'https://api.minimaxi.com/v1', 'MiniMax-M2'),
-  custom: template('自定义', brand, '', ''),
-}
-export type ProviderKey = keyof typeof presets
-export const providerKeys = Object.keys(presets) as ProviderKey[]
+import {presets, type Protocol, type ProviderKey, type Vendor, type AuthMode, resolveBrand, needsKey} from './catalog'
+export {presets,protocols,providerKeys} from './catalog'
+export type {ProviderKey,Protocol} from './catalog'
 export interface Provider {
   id: string
   kind: ProviderKey
@@ -41,6 +8,10 @@ export interface Provider {
   url: string
   protocol: Protocol
   model: string
+  region?:string
+  auth?:AuthMode
+  vendor?:Vendor
+  modelVendor?:Vendor
   // Undefined preserves the default for configurations created before v3.1.
   numberOnly?: boolean
   enabled: boolean
@@ -74,11 +45,11 @@ export function namesBySeat(ids: Identity[]) {
 export function identity(ai: AIConfig, s: number, failures: Record<string,string>, myName: string): Identity {
   if (s === 0) return { name: myName, description: '玩家' }
   const provider = assigned(ai, s)
-  if (!provider || failures[provider.id] || !tokenFor(provider.id)) {
+  if (!provider || failures[provider.id] || (needsKey(provider)&&!tokenFor(provider.id))) {
     return { name: localNames[s], description: provider ? '本地接管' : '本地 AI' }
   }
-  const name = provider.name === 'Google Gemini' ? 'Gemini' : provider.name === 'Anthropic' ? 'Claude' : provider.name
-  return { name, icon: presets[provider.kind].icon, description: provider.model, provider }
+  const {name,icon}=resolveBrand(provider)
+  return { name, icon, description: provider.model, provider }
 }
 
 const bridge = typeof window !== 'undefined' && window.location.hostname === 'mahjong.localhost' ? window.chrome?.webview : undefined

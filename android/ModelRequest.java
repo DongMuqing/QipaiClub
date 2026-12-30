@@ -17,7 +17,7 @@ import java.util.Locale;
 import javax.net.ssl.SSLException;
 
 final class ModelRequest {
-    private static final List<String> HEADERS = Arrays.asList("content-type", "authorization", "x-api-key", "anthropic-version", "x-goog-api-key");
+    private static final List<String> HEADERS = Arrays.asList("content-type", "authorization", "x-api-key", "anthropic-version", "x-goog-api-key", "api-key", "ark-beta-systemone-api");
     private volatile HttpURLConnection connection;
     private volatile boolean cancelled;
 
@@ -44,7 +44,8 @@ final class ModelRequest {
             url.getUserInfo() != null || url.getRef() != null || url.getQuery() != null || host.isEmpty()) throw new IllegalArgumentException();
         boolean list = "GET".equals(method) && path.endsWith("/models");
         boolean call = "POST".equals(method) && (path.endsWith("/chat/completions") || path.endsWith("/responses") ||
-                     path.endsWith("/messages") || path.endsWith(":generateContent"));
+                     path.endsWith("/messages") || path.endsWith(":generateContent") || path.endsWith(":rawPredict") ||
+                     path.endsWith("/systemone") || path.endsWith("/decisions"));
         if (!list && !call) throw new IllegalArgumentException();
         byte[] body = data.getString("body").getBytes(StandardCharsets.UTF_8);
         if (body.length > 131072) throw new IllegalArgumentException();
@@ -57,7 +58,7 @@ final class ModelRequest {
             c.setConnectTimeout(16000);
             c.setReadTimeout(list ? 19000 : 54000);
             c.setRequestMethod(method);
-            c.setRequestProperty("User-Agent", "Chuanma/3.1 Android");
+            c.setRequestProperty("User-Agent", "Chuanma/3.2 Android");
             JSONObject pairs = data.getJSONObject("headers");
             for (Iterator<String> keys = pairs.keys(); keys.hasNext();) {
                 String k = keys.next(), v = pairs.getString(k);

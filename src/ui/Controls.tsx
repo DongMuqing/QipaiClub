@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X, type LucideIcon } from 'lucide-react'
 
-export type Panel = 'score' | 'history' | 'providers' | 'settings' | 'art' | 'help' | 'new' | 'result' | 'wallet' | 'three' | 'texas' | 'leave' | null
+export type Panel = 'score' | 'history' | 'providers' | 'settings' | 'art' | 'help' | 'new' | 'result' | 'wallet' | 'three' | 'texas' | 'leave' | 'dice' | null
 export function Modal({ title, icon: Icon, children, close, footer, className = '' }: {
   title: string; icon: LucideIcon; children: ReactNode; close: () => void; footer?: ReactNode; className?: string
 }) {

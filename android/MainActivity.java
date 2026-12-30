@@ -47,6 +47,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService workers = Executors.newFixedThreadPool(3);
     private final ConcurrentHashMap<Integer, ModelRequest> requests = new ConcurrentHashMap<>();
     private WebView web;
+    private DiceMotion dice;
     private volatile LanHost room;
     private ValueCallback<Uri[]> picker;
     private PermissionRequest cameraRequest;
@@ -110,6 +111,11 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         }
         web = new WebView(this);
+        dice = new DiceMotion(this, () -> {
+            if (!destroyed && HOME.equals(web.getUrl())) {
+                web.evaluateJavascript("window.onDiceShake && window.onDiceShake()", null);
+            }
+        });
         web.setBackgroundColor(0xfffbfaf5);
         web.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -124,6 +130,9 @@ public final class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                dice.enable(false);
+            }
             @Override public void onPageFinished(WebView view,String url){
                 if(destroyed||!HOME.equals(url))return;
                 view.evaluateJavascript("!!document.querySelector('#root .app header')",value->{
@@ -287,8 +296,15 @@ public final class MainActivity extends Activity {
         runOnUiThread(()->{if(!destroyed)web.setKeepScreenOn(false);});
         return "{}";
     }
-    @Override protected void onPause() { if(!destroyed)web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if(!destroyed)web.onResume(); }
+    @Override protected void onPause() {
+        if(!destroyed){
+            dice.resume(false);
+            if (HOME.equals(web.getUrl())) web.evaluateJavascript("window.onDicePause && window.onDicePause()", null);
+            web.onPause();
+        }
+        super.onPause();
+    }
+    @Override protected void onResume() { super.onResume(); if(!destroyed){web.onResume();dice.resume(true);} }
     @Override protected void onDestroy() {
         stopWeb();
         super.onDestroy();
@@ -296,6 +312,7 @@ public final class MainActivity extends Activity {
     private synchronized void stopWeb(){
         if(destroyed)return;
         destroyed = true;
+        dice.enable(false);
         if(room!=null)room.close();
         if(cameraRequest!=null){cameraRequest.deny();cameraRequest=null;}
         if(picker!=null){picker.onReceiveValue(null);picker=null;}
@@ -329,6 +346,12 @@ public final class MainActivity extends Activity {
                     if (job != null) job.cancel();
                 } else if ("fullscreen".equals(action)) {
                     runOnUiThread(() -> { if (!destroyed) { toggleFullscreen(); reply(id, Boolean.toString(fullscreen), null); } });
+                } else if ("diceMotion".equals(action) || "diceFeedback".equals(action)) {
+                    runOnUiThread(() -> {
+                        if (destroyed || !HOME.equals(web.getUrl())) return;
+                        if ("diceMotion".equals(action)) reply(id,dice.enable(data.optBoolean("enabled",false)),null);
+                        else { dice.feedback(data.optString("phase")); reply(id,"ok",null); }
+                    });
                 } else if ("orientation".equals(action)) {
                     String mode=data.getString("mode");
                     runOnUiThread(()->orient(id,mode));
