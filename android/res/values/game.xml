@@ -1,0 +1,12 @@
+<resources>
+    <color name="ivory">#FBFAF5</color>
+    <style name="GameTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ivory</item>
+        <item name="android:statusBarColor">@color/ivory</item>
+        <item name="android:navigationBarColor">@color/ivory</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#14724C</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

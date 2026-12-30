@@ -1,0 +1,25 @@
+.app nav .react-btn {color:#975820;gap:4px}
+.app nav .react-btn svg {color:#99581c;fill:#ffdb7b}
+.reaction-menu .modal-body {padding:14px 16px 16px}.reaction-menu .modal-top {padding-block:9px}
+.reaction-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.reaction-grid button {display:flex;flex-direction:column;align-items:center;padding:4px 2px 8px;gap:4px;background:linear-gradient(#fffefa,#f9f3e5);border-radius:13px;border:1px solid #dbcba9;box-shadow:inset 0 0 0 2px #fff,0 2px 0 #d6c7aa;font-size:14px;color:#644222;font-weight:600}
+.reaction-grid button:hover,.reaction-grid button:focus-visible {background:#ffefbd;border-color:#d79e42}
+.reaction-grid button:active {transform:translateY(2px)}
+.reaction-grid .sticker {width:min(16vw,73px);height:auto;transition:transform .15s}
+.reaction-grid button:hover .sticker {transform:scale(1.08) rotate(-5deg)}
+.reaction-menu p {text-align:center;color:var(--shade);font-size:12px;margin-top:14px}
+.reaction-pop {display:grid;place-items:center;pointer-events:none;position:absolute;z-index:10;background:#fffbee;border:2px solid #efbf60;box-shadow:0 3px 0 #a67734,0 4px 10px #38241d42;border-radius:40%;animation:reaction-in .34s both}
+.reaction-pop .sticker {width:100%;height:100%;overflow:visible;animation:reaction-wave .85s ease-in-out infinite alternate}
+.reaction-pop .art-angry,.reaction-pop .art-fire {animation:reaction-shake .16s linear 8 alternate}
+.reaction-pop .flames {animation:reaction-wave .18s linear infinite alternate;transform-origin:center bottom}
+.profile .reaction-pop {width:66px;height:66px;top:-3px;left:19px}
+.profile.pos-2 .reaction-pop {top:0}
+.landscape .profile .reaction-pop {width:53px;height:53px;top:-3px;left:-4px}
+.landscape .profile.pos-2 .reaction-pop {top:0}
+.poker-name>.reaction-pop {left:-3px;top:-2px;height:calc(100% + 4px);aspect-ratio:1}
+.folded .poker-name:has(.reaction-pop) {filter:none;opacity:1}
+@keyframes reaction-in {0%{opacity:0;transform:scale(.4) rotate(-22deg)}70%{transform:scale(1.1) rotate(6deg)}100%{opacity:1;transform:none}}
+@keyframes reaction-wave {from{transform:rotate(-5deg) scale(.97)}to{transform:rotate(5deg) scale(1.05)}}
+@keyframes reaction-shake {from{transform:translateX(-3%) rotate(-4deg)}to{transform:translateX(3%) rotate(4deg)}}
+@media(max-width:410px){.reaction-menu .modal-body {padding:12px 10px}.reaction-grid {gap:7px}}
+@media(max-height:410px) and (orientation:landscape){.reaction-menu .sticker {width:min(17vh,64px)}.reaction-menu .modal-top {padding:5px 14px}.reaction-menu .modal-body {padding:9px 13px}.reaction-grid button {gap:0;padding:2px;font-size:12px}.reaction-menu p {margin-top:8px}}

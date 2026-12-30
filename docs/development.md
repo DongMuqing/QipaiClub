@@ -1,0 +1,108 @@
+# 构建与测试
+
+[项目首页](../README.md) · [玩家指南](guide.md) · [发布记录](https://github.com/DongMuqing/QipaiClub/releases)
+
+## 运行网页
+
+推荐 Node.js 22 或 24。依赖版本由 `package-lock.json` 锁定。在仓库根目录运行以下命令。
+
+```sh
+npm ci
+npm run dev
+```
+
+打开 <http://127.0.0.1:5173/>。开发服务在请求页面时重新构建，修改源码后刷新即可。需要换端口时可以设置环境变量 `PORT`。本地服务只监听回环地址，创建局域网房间才会启动独立的房间端口。
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run typecheck` | 运行 TypeScript 类型检查 |
+| `npm test` | 运行麻将、扑克、账本、模型请求与局域网房间逻辑测试 |
+| `npm run build` | 生成可直接打开的 `dist/index.html` 和供应用打包的同一页面 `dist/full/index.html` |
+| `npm run verify` | 顺序执行类型检查、规则测试和网页构建 |
+| `npm start` | 通过本地服务运行已经构建的页面 |
+| `npm run previews` | 在安装 Chrome 且完成网页构建后，将大厅和牌桌截图写入版本目录下的 `预览` 文件夹 |
+
+## 代码导览
+
+- [src/main.tsx](../src/main.tsx) 管理大厅、牌桌、对话框、单机决策和存档恢复。[src/lobby/session.ts](../src/lobby/session.ts) 管理余额、单机进度和结算记录。
+- [src/game](../src/game) 实现麻将的牌局状态、合法操作、计分和本地策略。[src/poker](../src/poker) 包含两种扑克的牌型、下注轮次、分池与 AI。对局配置的数值范围集中在 [stakes.ts](../src/game/stakes.ts)。
+- [src/ai](../src/ai) 负责协议适配、接口地址、请求数据和回答解析。模型只在当前合法选项中选择编号，规则引擎负责执行。
+- [src/lan/core.ts](../src/lan/core.ts) 中的 `RoomCore` 运行在房主端。房间用 `rev` 表示状态变化，用 `turn` 校验操作是否仍适用于当前阶段。同一阶段可以接收不同座位的换牌与定缺，重复提交会被拒绝。客席端仅收到为自己生成的牌局视图。
+- [src/lan/transport.ts](../src/lan/transport.ts) 连接房间逻辑和各端 HTTP 服务。三端适配代码位于 [scripts/lan.mjs](../scripts/lan.mjs)、[desktop/LanHost.cs](../desktop/LanHost.cs) 和 [android/LanHost.java](../android/LanHost.java)。
+- [src/art](../src/art) 存放 SVG 图形、头像、牌面和本机图片管理。脚本、样式和内置图形会随网页一起打包，单机不依赖外部图片服务。
+
+## 构建 Windows 版
+
+在 Windows x64 上使用 .NET Framework 4.8 的 C# 编译器、`curl.exe` 和 `tar.exe`。首次运行会从 NuGet 获取固定版本的 WebView2 SDK，并检查 SHA-256。
+
+```powershell
+npm run desktop
+```
+
+[Windows 构建脚本](../scripts/desktop.mjs) 把应用图标、WebView2 组件、许可声明和游戏页面嵌入 EXE。运行时需要系统安装 Microsoft Edge WebView2。生成的 EXE 没有 Windows 发布者签名。
+
+## 构建 Android 版
+
+准备 JDK 17 或 19、Android SDK Platform 36 和 Build Tools 36.0.0。将 `JAVA_HOME` 指向 JDK 根目录，`ANDROID_HOME` 指向 SDK 根目录。
+
+```sh
+npm run android
+```
+
+[Android 构建脚本](../scripts/android.mjs) 调用 `aapt2`、`javac`、D8、`zipalign` 和 `apksigner`，无需 Gradle。应用包名为 `cn.chuanma.club`，最低 API 26。构建结束后检查 APK 签名和对齐。
+
+首次构建会在当前用户的 `ChuanmaBuild/signing` 目录生成签名资料，Windows 上位于 `%LOCALAPPDATA%` 下，口令受 DPAPI 保护。可以用 `CHUANMA_SIGNING_DIR` 指定已有签名目录。请妥善备份签名资料并限制文件访问。使用另一份密钥签名的 APK 无法覆盖安装现有版本。不要把签名文件、密钥或口令提交到仓库。
+
+## 生成发行文件
+
+在同时具备上述环境的 Windows x64 电脑上运行以下命令。`test:release` 还需要 Chrome。
+
+```powershell
+npm run package
+npm run test:release
+```
+
+版本号取自 [package.json](../package.json)。`release/v<版本号>/` 中的 `棋牌小馆/` 目录是完整包的工作目录，同级的下列文件用于发布。
+
+| 文件名后缀 | 内容 |
+| --- | --- |
+| `-windows-x64.exe` | Windows 单文件程序 |
+| `-android.apk` | 签名后的 Android 安装包 |
+| `-web.html` | 可以离线使用的单文件网页 |
+| `-bundle.zip` | 三端文件、便携网页服务和第三方许可 |
+| `SHA256SUMS.txt` | 以上四个文件的 SHA-256 |
+
+[打包脚本](../scripts/package.mjs) 核对 EXE 和 APK 内的页面与当前网页构建一致，再按允许的文件列表压缩并逐项解压比对。[发行测试](../tests/release.mjs) 复核校验清单、单独附件和解压后文件，实际启动本地网页服务和 EXE，测试开房、入座、换牌、解散、模型请求和系统加密存储。源码由 GitHub 根据版本标签提供。
+
+在下载目录中用 `Get-FileHash -Algorithm SHA256 .\QipaiClub-v3.1.0-android.apk` 查看单个文件的校验值。在支持 `sha256sum` 的系统上，下载四个文件与校验清单后也可执行 `sha256sum -c SHA256SUMS.txt`。
+
+## 验证规则与界面
+
+日常检查使用 `npm run verify`。如需扩大随机对局样本、穷举三张和五张牌型，可在 PowerShell 中运行以下命令。
+
+```powershell
+$env:ROUNDS = '8000'
+$env:EXHAUSTIVE = '1'
+npm test
+```
+
+`ROUNDS` 是每种游戏的模拟局数。穷举检查对照标准牌型数量，覆盖 22,100 种三张牌和 2,598,960 种五张牌。
+
+先执行 `npm run build`。浏览器用例使用 Playwright Core 调用已安装的 Chrome。模型测试默认使用本机模拟接口，无需真实 Token。联机测试请逐项运行，避免互相占用测试端口。
+
+| npm 脚本，用 `npm run` 执行 | 验证内容 |
+| --- | --- |
+| `test:browser`、`test:layout` | 单机、恢复对局、模型绑定、各人数桌面与手机布局 |
+| `test:grok`、`test:appearance` | Grok 中转协议和合法动作、自选图片与本机持久化 |
+| `test:opening`、`test:reactions` | 四位玩家同时选牌和定缺、表情、弃牌保密和结算亮牌 |
+| `test:series` | 自定义底豆、封顶、盲注和局数，局间暂停、恢复、下一场归零 |
+| `test:lan`、`test:lan-full` | 独立客户端入座、刷新续座、八人炸金花和九人德州的结算一致性 |
+| `test:desktop`、`test:desktop-lan` | Windows 程序、模型请求、加密存储及与浏览器互相开房 |
+| `test:android`、`test:android-table`、`test:android-art` | 安卓启动、密钥存储、横屏、表情、图片选择和恢复 |
+| `test:android-scan`、`test:android-lan`、`test:native-lan` | 安卓扫码、截图识别、与浏览器和 Windows 双向联机 |
+
+### Android 测试环境
+
+应用测试需要先构建对应平台。安卓用例只使用名为 `Chuanma`、端口为 `5586` 的专用模拟器。[测试辅助程序](../tests/avd.mjs) 会检查模拟器名称、安装 APK 并清除该模拟器中的游戏数据。推荐 Android 16、960 × 2100、400 dpi。请勿使用存有个人进度的设备。
+
+扫码测试先运行 `node tests/camera-fixture.mjs`，然后用参数 `-camera-back imagefile:图片绝对路径` 启动上述模拟器。测试图位于 `.cache/android/camera-qr.png`，指向本机回环地址。保持 18337 端口空闲，等待系统启动完成再执行 `npm run test:android-scan`。

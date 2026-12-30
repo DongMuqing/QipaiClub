@@ -1,0 +1,30 @@
+.stake-edit,.blind-pair,.number-box,.blind-pair>div {display:flex;align-items:center;gap:8px}
+.settings-box .number-box {margin:0;flex:none;display:flex;gap:0;border:1px solid #d8cbb5;border-radius:9px;background:#fffefa;overflow:hidden;color:#776a55;font-size:13px;font-weight:500;padding-right:8px}
+.settings-box .number-box input {appearance:textfield;background:transparent;box-shadow:none;width:70px;min-width:0;text-align:right;color:#264c40;outline:none;font-size:15px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums;border:0;padding:8px 5px 8px 3px}
+.modal .settings-box .number-box input[type=number] {height:36px;background:transparent;box-shadow:none;border:0;border-radius:0;padding:0 5px;font-size:14px;font-weight:650}
+.number-box input::-webkit-outer-spin-button,.number-box input::-webkit-inner-spin-button {appearance:none;margin:0}
+.settings-box .number-box:focus-within {border-color:#1d8057;box-shadow:0 0 0 2px #1d80571c}
+.settings-box .number-box:has([aria-invalid=true]) {border-color:#c55832}
+.blind-edit {flex-direction:column;align-items:flex-end}
+.blind-pair>div {font-size:13px;color:#645842;gap:5px}
+.stake-edit .segments button {padding-inline:10px}
+.settings-box .setting-row:has(.stake-edit) {gap:8px;flex-wrap:wrap}
+.setting-row .stake-edit {margin-left:auto;max-width:100%}
+.stake-edit:not(.blind-edit) {flex-wrap:wrap;justify-content:flex-end}
+.stake-warning {color:#b43c21;font-size:13px;margin-top:9px;line-height:1.55}
+@media(max-width:500px){
+  .stake-edit .segments button {font-size:12px;padding-inline:6px;min-width:25px}
+  .settings-box .number-box input {width:61px;font-size:14px;padding-right:3px}
+  .settings-box .number-box {padding-right:5px;font-size:12px}
+  .modal .settings-box .number-box input[type=number] {height:33px}
+  .setting-row .stake-edit,.blind-pair {gap:5px}
+  .blind-pair>div {gap:3px;font-size:12px}
+  .setting-row .blind-edit {align-items:flex-end}
+}
+@media(max-width:385px){
+  .setting-row .stake-edit {width:100%;justify-content:space-between}
+  .stake-edit .segments {flex:1}
+  .stake-edit .segments button {flex:1;padding-inline:3px}
+  .setting-row .blind-edit {align-items:stretch}
+  .blind-pair {justify-content:space-between}
+}
